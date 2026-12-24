@@ -2,7 +2,7 @@
 
 Stage FR-AUD-00. Baseline commit `cc91ae7f3085f2e64f9ce07a1038fd4b8ed5d477`. Line numbers refer to that commit.
 
-Evidence comes from reading the source and, where marked "Reproduced", from compiling both `.slaspec` files with the Sleigh compiler bundled in `pypcode` 4.1.0 and translating individual encodings. This is not Ghidra itself and is not a hardware oracle. Findings were then checked against the FR81 Family Programming Manual CM71-00105-1E ("Manual N.N" is a section number). No FR60 manual was read: FR60 applicability of shared-core findings rests on the FR81 text unless stated otherwise.
+Evidence comes from reading the source and, where marked "Reproduced", from compiling both `.slaspec` files with the Sleigh compiler bundled in `pypcode` 4.1.0 and translating individual encodings. This is not Ghidra itself and is not a hardware oracle. Findings were then checked against the FR81 Family Programming Manual CM71-00105-1E ("Manual N.N" is a section number). Shared-core findings were also checked against the FR Family manual CM71-00101-5E (see the table below). Semantic findings were additionally run through a small P-code interpreter kept outside the repository.
 
 Statuses: `OPEN`, `NEEDS_INVESTIGATION`, `CONFIRMED`, `ACCEPTED_LIMITATION`, `RESOLVED`, `REJECTED`.
 
@@ -33,7 +33,27 @@ Finding IDs `FR-AUD-001` (three digits) are questions; roadmap stages `FR-AUD-01
 | CMP-019 | Extension metadata | [`extension.properties`](../extension.properties) | Shared |
 | CMP-020 | Help pages (skeleton) | [`src/main/help/`](../src/main/help/) | Template |
 
-## Confirmed and resolved defects
+## Confirmation by architecture
+
+"FR81" means checked against CM71-00105-1E. "FR60" means checked against the FR Family Instruction Manual CM71-00101-5E. That manual does not name FR60; FR81 manual 1.2 counts FR60 among the earlier FR Family. No FR60 hardware was tested.
+
+| Defect | FR60 | FR81 |
+|---|---|---|
+| FR-DEF-007 ADDC | Confirmed | Confirmed |
+| FR-DEF-008 SUBC | Confirmed | Confirmed |
+| FR-DEF-009 STM1 | Rejected | Rejected |
+| FR-DEF-013 INT | Confirmed | Confirmed |
+| FR-DEF-014 JMP:D, CALL:D @Ri | Confirmed | Confirmed |
+| FR-DEF-014 RET:D | Needs verification | Confirmed |
+| FR-DEF-015 DIV0S | Confirmed | Confirmed |
+| FR-DEF-016 DIV2 | Confirmed | Confirmed |
+| FR-DEF-017 MUL/MULU | Confirmed | Confirmed |
+| FR-DEF-018 ILM | Confirmed | Confirmed |
+| FR-DEF-022 LD @R15+,R15 | Confirmed, verify on hardware | Confirmed, verify on hardware |
+
+FR-DEF-001..006 and 019..021 concern FR81 only.
+
+## Defects
 
 | ID | Title | Severity | Architecture | Status |
 |---|---|---|---|---|
@@ -41,11 +61,11 @@ Finding IDs `FR-AUD-001` (three digits) are questions; roadmap stages `FR-AUD-01
 | [FR-DEF-002](#fr-def-002) | FSTM stores first and decrements SP afterwards | Critical | FR81 | `CONFIRMED` |
 | [FR-DEF-003](#fr-def-003) | FLD/FST 16-bit word displacement fields overlap a fixed opcode bit | Critical | FR81 | `CONFIRMED` |
 | [FR-DEF-004](#fr-def-004) | FsTOi produces a rounded float, not an integer | High | FR81 | `CONFIRMED` |
-| [FR-DEF-005](#fr-def-005) | FiTOs and FsTOi are displayed as FMULs | High | FR81 | `CONFIRMED` |
+| [FR-DEF-005](#fr-def-005) | FiTOs and FsTOi are displayed as FMULs | Medium | FR81 | `CONFIRMED` |
 | [FR-DEF-006](#fr-def-006) | LCALL:D sets RP 2 bytes past the return address | High | FR81 | `CONFIRMED` |
 | [FR-DEF-007](#fr-def-007) | ADDC computes C and V from (Rj + C) | High | FR60, FR81 | `CONFIRMED` |
 | [FR-DEF-008](#fr-def-008) | SUBC passes (Rj - C) to the flag calculation | High | FR60, FR81 | `CONFIRMED` |
-| [FR-DEF-009](#fr-def-009) | STM1 does not allocate a stack slot for R15 | High | FR60, FR81 | `CONFIRMED` |
+| [FR-DEF-009](#fr-def-009) | STM1 with R15 (false positive) | High | FR60, FR81 | `REJECTED` |
 | [FR-DEF-010](#fr-def-010) | FR81 language description says FR 60 | Low | FR81 | `CONFIRMED` |
 | [FR-DEF-011](#fr-def-011) | Real-binary sample script relies on a missing build-toolchain.sh | Low | FR60 | `CONFIRMED` |
 | [FR-DEF-012](#fr-def-012) | Main README barely mentions FR81 | Low | FR81 | `RESOLVED` |
@@ -53,12 +73,12 @@ Finding IDs `FR-AUD-001` (three digits) are questions; roadmap stages `FR-AUD-01
 | [FR-DEF-014](#fr-def-014) | JMP:D, CALL:D @Ri and RET:D use the value written by the delay slot | High | FR60, FR81 | `CONFIRMED` |
 | [FR-DEF-015](#fr-def-015) | DIV0S computes D1 with AND instead of XOR | High | FR60, FR81 | `CONFIRMED` |
 | [FR-DEF-016](#fr-def-016) | DIV2 overwrites Z with (MDH == 0) | High | FR60, FR81 | `CONFIRMED` |
-| [FR-DEF-017](#fr-def-017) | MUL overflow flag and MULU zero flag are wrong | Medium | FR60, FR81 | `CONFIRMED` |
-| [FR-DEF-018](#fr-def-018) | ILM is 4 bits instead of 5 and STILM omits its range rule | High | FR60 (by FR81 evidence), FR81 | `CONFIRMED` |
+| [FR-DEF-017](#fr-def-017) | MUL overflow flag and MULU zero and overflow flags are wrong | Medium | FR60, FR81 | `CONFIRMED` |
+| [FR-DEF-018](#fr-def-018) | ILM is 4 bits instead of 5 and STILM omits its range rule | High | FR60, FR81 | `CONFIRMED` |
 | [FR-DEF-019](#fr-def-019) | FR81 decodes LDRES and STRES, which it does not have | Medium | FR81 | `CONFIRMED` |
 | [FR-DEF-020](#fr-def-020) | FNEGs does not flip the sign of +0 | Low | FR81 | `CONFIRMED` |
 | [FR-DEF-021](#fr-def-021) | Byte store with BP displacement is shown as STUB | Medium | FR81 | `CONFIRMED` |
-| [FR-DEF-022](#fr-def-022) | LD @R15+,R15 adds 4 to the loaded value | Low | FR60 (by FR81 evidence), FR81 | `CONFIRMED` |
+| [FR-DEF-022](#fr-def-022) | LD @R15+,R15 adds 4 to the loaded value | Low | FR60, FR81 | `CONFIRMED` |
 
 ## Known limitations
 
@@ -67,7 +87,7 @@ Finding IDs `FR-AUD-001` (three digits) are questions; roadmap stages `FR-AUD-01
 | [FR-LIM-001](#fr-lim-001) | INTE has no P-code | Medium | FR60, FR81 | `CONFIRMED` |
 | [FR-LIM-002](#fr-lim-002) | Several operations are opaque user operations | Low | FR60, FR81 | `ACCEPTED_LIMITATION` |
 | [FR-LIM-003](#fr-lim-003) | ELF machine 84 auto-selects FR60 | Medium | FR81 | `CONFIRMED` |
-| [FR-LIM-004](#fr-lim-004) | No independent validation of FR81-specific instructions | High | FR81 | `CONFIRMED` |
+| [FR-LIM-004](#fr-lim-004) | No comprehensive independent validation of FR81-specific instructions | High | FR81 | `CONFIRMED` |
 | [FR-LIM-005](#fr-lim-005) | No documented validation on FR81S firmware | Medium | FR81S | `CONFIRMED` |
 | [FR-LIM-006](#fr-lim-006) | Language IDs contain 16 although the CPU and address size are 32-bit | Low | FR60, FR81 | `ACCEPTED_LIMITATION` |
 | [FR-LIM-007](#fr-lim-007) | The function analyzer is an unmodified template stub | Low | FR60 | `CONFIRMED` |
@@ -147,7 +167,7 @@ Finding IDs `FR-AUD-001` (three digits) are questions; roadmap stages `FR-AUD-01
 **FiTOs and FsTOi are displayed as FMULs**
 
 - Category: FPU / display
-- Status: `CONFIRMED`; severity: High; architecture: FR81
+- Status: `CONFIRMED`; severity: Medium; architecture: FR81
 - Source: [`data/languages/fr81ext.sinc`](../data/languages/fr81ext.sinc); lines: 175, 180
 - Evidence: Both constructors are declared `:FMULs`. Reproduced: `07a8 0010` and `07a9 0010` print `FMULs FR1, FR0`. Manual 7.69, 7.90.
 - Impact: Misleading disassembly.
@@ -171,7 +191,7 @@ Finding IDs `FR-AUD-001` (three digits) are questions; roadmap stages `FR-AUD-01
 - Category: Flags / P-code
 - Status: `CONFIRMED`; severity: High; architecture: FR60, FR81
 - Source: [`data/languages/fr60.sinc`](../data/languages/fr60.sinc); lines: 380-384
-- Evidence: The two-operand `carry`/`scarry` receive `rj + C`, which wraps. Example: Rj=0xFFFFFFFF, C=1 gives an operand of 0 and C=0, while the 33-bit sum carries. V is wrong for Rj=0x7FFFFFFF, C=1. Manual 7.4: flags follow `Ri + Rj + C`.
+- Evidence: The two-operand `carry`/`scarry` receive `rj + C`, which wraps. Example: Rj=0xFFFFFFFF, C=1 gives an operand of 0 and C=0, while the 33-bit sum carries. V is wrong for Rj=0x7FFFFFFF, C=1. Manual 7.4: flags follow `Ri + Rj + C`. Emulation: C and V wrong in 10 of 800 cases each; results correct.
 - Impact: Wrong flags in multi-word arithmetic.
 - Next stage: FR-AUD-05, FR-AUD-10
 
@@ -182,20 +202,20 @@ Finding IDs `FR-AUD-001` (three digits) are questions; roadmap stages `FR-AUD-01
 - Category: Flags / P-code
 - Status: `CONFIRMED`; severity: High; architecture: FR60, FR81
 - Source: [`data/languages/fr60.sinc`](../data/languages/fr60.sinc); lines: 416-420
-- Evidence: The result is `Ri - Rj - C`, but flags are computed for `Ri - (Rj - C)`. Reproduced in P-code. Manual 7.169: flags follow `Ri - Rj - C`.
+- Evidence: The result is `Ri - Rj - C`, but flags are computed for `Ri - (Rj - C)`. Reproduced in P-code. Manual 7.169: flags follow `Ri - Rj - C`. Emulation: C wrong in 23, V in 18 of 800 cases; results correct.
 - Impact: Wrong C and V whenever the incoming carry is 1.
 - Next stage: FR-AUD-05, FR-AUD-10
 
 ### FR-DEF-009
 
-**STM1 does not allocate a stack slot for R15**
+**STM1 with R15 (false positive)**
 
 - Category: Stack / P-code
-- Status: `CONFIRMED`; severity: High; architecture: FR60, FR81
+- Status: `REJECTED`; severity: High; architecture: FR60, FR81
 - Source: [`data/languages/fr60.sinc`](../data/languages/fr60.sinc); lines: 202-207
-- Evidence: The R15 entry does `SP -= 4; store; SP += 4`. Reproduced: `8f01` leaves SP unchanged; in `8f03` (R14, R15) the R14 store overwrites the saved R15. Manual 7.167: each register takes `R15 - 4`, and the R15 value from before the instruction is written.
-- Impact: Lost data and wrong stack depth.
-- Next stage: FR-AUD-05, FR-AUD-10
+- Evidence: **This finding was wrong.** `*[ram]:4 SP = SP + 4` stores the value `SP + 4`; it does not assign to SP. Emulated P-code: `8f01` moves SP 0x8000 to 0x7ffc; `8f03` moves it to 0x7ff8 with the original R15 at 0x7ffc. This matches both manuals. The earlier text "Reproduced: 8f01 leaves SP unchanged" was not true.
+- Impact: None.
+- Next stage: None
 
 ### FR-DEF-010
 
@@ -265,12 +285,12 @@ Finding IDs `FR-AUD-001` (three digits) are questions; roadmap stages `FR-AUD-01
 
 ### FR-LIM-004
 
-**No independent validation of FR81-specific instructions**
+**No comprehensive independent validation of FR81-specific instructions**
 
 - Category: Validation
 - Status: `CONFIRMED`; severity: High; architecture: FR81
 - Source: [`test/emu_tests.py`](../test/emu_tests.py), [`GHIDRA-RARE.md`](../GHIDRA-RARE.md); lines: 9-19; Limits
-- Evidence: Emulator cases use only FR30 shared-core instructions; the decode oracle is GNU fr30.
+- Evidence: Upstream emulator cases use only shared-core instructions and the decode oracle is GNU fr30. FR-AUD-00 checked selected FR81 encodings against the FR81 manual with `pypcode`; there is no systematic per-instruction validation, none in Ghidra itself and none on hardware.
 - Impact: FR81 errors pass the test suite (see FR-DEF-001..006).
 - Next stage: FR-AUD-09
 
@@ -523,7 +543,7 @@ Finding IDs `FR-AUD-001` (three digits) are questions; roadmap stages `FR-AUD-01
 - Category: Delay slots
 - Status: `CONFIRMED`; severity: High; architecture: FR60, FR81
 - Source: [`data/languages/fr60.sinc`](../data/languages/fr60.sinc); lines: 997-1037
-- Evidence: Manual 6.5.2: a delay slot that updates Ri or RP does not affect the branch destination. Reproduced for `JMP:D @R1`.
+- Evidence: Manual 6.5.2: a delay slot that updates Ri or RP does not affect the branch destination. Reproduced for `JMP:D @R1`. FR Family manual 7.95 and 7.97 examples show JMP:D and CALL:D using the old Ri. It says nothing about RP changing in the RET:D slot, so RET:D is unverified for FR60.
 - Impact: Wrong branch and return targets.
 - Next stage: FR-AUD-10
 
@@ -534,7 +554,7 @@ Finding IDs `FR-AUD-001` (three digits) are questions; roadmap stages `FR-AUD-01
 - Category: Division
 - Status: `CONFIRMED`; severity: High; architecture: FR60, FR81
 - Source: [`data/languages/fr60.sinc`](../data/languages/fr60.sinc); lines: 623-629
-- Evidence: Manual 7.34: `D1 = MDL[31] ^ Ri[31]`. The code gives 0 for a non-negative dividend and negative divisor.
+- Evidence: Manual 7.34: `D1 = MDL[31] ^ Ri[31]`. The code gives 0 for a non-negative dividend and negative divisor. Emulation of the full DIV0S..DIV4S sequence: 326 of 589 signed cases wrong; with only D1 fixed in a temporary copy, 83 remain.
 - Impact: Wrong signed quotient in emulation.
 - Next stage: FR-AUD-10
 
@@ -545,18 +565,18 @@ Finding IDs `FR-AUD-001` (three digits) are questions; roadmap stages `FR-AUD-01
 - Category: Division
 - Status: `CONFIRMED`; severity: High; architecture: FR60, FR81
 - Source: [`data/languages/fr60.sinc`](../data/languages/fr60.sinc); lines: 661-675
-- Evidence: Manual 7.37: Z reports the trial result. DIV3 (7.38) then adds 1 to MDL when Z is set.
+- Evidence: Manual 7.37: Z reports the trial result. DIV3 (7.38) then adds 1 to MDL when Z is set. With only Z fixed, 275 signed cases remain wrong; with both DIV fixes, none. Unsigned division: none wrong. The fixes were not applied to the repository.
 - Impact: Possible wrong quotient correction.
 - Next stage: FR-AUD-10
 
 ### FR-DEF-017
 
-**MUL overflow flag and MULU zero flag are wrong**
+**MUL overflow flag and MULU zero and overflow flags are wrong**
 
 - Category: Flags
 - Status: `CONFIRMED`; severity: Medium; architecture: FR60, FR81
 - Source: [`data/languages/fr60.sinc`](../data/languages/fr60.sinc); lines: 113-117, 593-606
-- Evidence: Manual 7.133, 7.135. MUL tests V with an unsigned formula: 2 * -1 gives V=1 although -2 fits. MULU sets Z from the 64-bit result instead of MDL. MULU V matches the manual.
+- Evidence: Manual 7.133, 7.135. MUL tests V with an unsigned formula: 2 * -1 gives V=1 although -2 fits. MULU sets Z from the 64-bit result instead of MDL. MULU V matches the manual. Emulation: MUL V wrong in 31, MULU Z in 5, MULU V in 9 of 400 cases. The 9 are Ri = 0, where the formula divides by zero (the test interpreter returns 0 for that; other engines may raise). An earlier statement that MULU V matched was wrong.
 - Impact: Wrong flags after multiplication.
 - Next stage: FR-AUD-10
 
@@ -565,9 +585,9 @@ Finding IDs `FR-AUD-001` (three digits) are questions; roadmap stages `FR-AUD-01
 **ILM is 4 bits instead of 5 and STILM omits its range rule**
 
 - Category: Processor status
-- Status: `CONFIRMED`; severity: High; architecture: FR60 (by FR81 evidence), FR81
+- Status: `CONFIRMED`; severity: High; architecture: FR60, FR81
 - Source: [`data/languages/fr60.sinc`](../data/languages/fr60.sinc); lines: 143, 148, 1273-1275
-- Evidence: Manual 3.3: ILM is PS bits 20-16, initial value 01111B. Manual 7.165: 5-bit operand; when ILM >= 16, values below 16 get 16 added. The FR60 manual was not read.
+- Evidence: Manual 3.3: ILM is PS bits 20-16, initial value 01111B. Manual 7.165: 5-bit operand; when ILM >= 16, values below 16 get 16 added. The FR Family manual agrees (3.3.2, 7.123).
 - Impact: Interrupt level is truncated.
 - Next stage: FR-AUD-10
 
@@ -609,9 +629,9 @@ Finding IDs `FR-AUD-001` (three digits) are questions; roadmap stages `FR-AUD-01
 **LD @R15+,R15 adds 4 to the loaded value**
 
 - Category: Loads
-- Status: `CONFIRMED`; severity: Low; architecture: FR60 (by FR81 evidence), FR81
+- Status: `CONFIRMED`; severity: Low; architecture: FR60, FR81
 - Source: [`data/languages/fr60.sinc`](../data/languages/fr60.sinc); lines: 833-836
-- Evidence: Manual 7.102: when Ri is R15, the value read from memory ends up in R15. The wording is awkward; confirm on hardware.
+- Evidence: Manual 7.102: when Ri is R15, the value read from memory ends up in R15. The wording is awkward; confirm on hardware. Both manuals share the awkward wording; this is the weakest of the confirmed findings.
 - Impact: Wrong SP after this form.
 - Next stage: FR-AUD-10
 

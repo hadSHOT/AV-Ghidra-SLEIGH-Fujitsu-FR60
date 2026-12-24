@@ -48,7 +48,7 @@ Statuses per instruction: implementation (`absent`, `partial`, `present`), decod
 | Stack: LDM, STM, ENTER, LEAVE, ADDSP | Both | Present; completeness unverified | Not validated here | Defects or questions: see audit; not validated | No |
 | PS and CCR: ANDCCR, ORCCR, STILM, MOV PS | Both | Present; completeness unverified | Not validated here | Defects or questions: see audit; not validated | No |
 | INT, INTE, RETI | Both | Present; completeness unverified | Not validated here | Defects or questions: see audit; not validated | No |
-| LDRES, STRES | Both (FR81 presence unverified) | Present; completeness unverified | Not validated here | Defects or questions: see audit; not validated | No |
+| LDRES, STRES | FR60 only; FR81 decodes them by mistake (FR-DEF-019) | Present for FR60; must be absent for FR81 | Not validated here | Defects or questions: see audit; not validated | No |
 | Coprocessor | FR60 | Present; completeness unverified | Not validated here | Defects or questions: see audit; not validated | No |
 | BP-relative, LCALL, SRCH* | FR81 | Present; completeness unverified | Not validated here | Defects or questions: see audit; not validated | No |
 | FPU moves, loads, stores, FLDM, FSTM | FR81 | Present; completeness unverified | Not validated here | Defects or questions: see audit; not validated | No |
