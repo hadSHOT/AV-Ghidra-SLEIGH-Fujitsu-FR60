@@ -15,9 +15,9 @@ mkdir -p "$W/build"
 cd "$W/build"
 "$SRC/configure" --target=fr30-elf --disable-nls --disable-werror --disable-gdb --disable-sim --disable-gprof --disable-gprofng --disable-gold --disable-shared --enable-static --without-zstd --without-debuginfod
 make -j"${JOBS:-2}" all-binutils all-gas
-cc -O2 -I"$W/build/bfd" -I"$SRC/bfd" -I"$SRC/include" -I"$W/build" \
+cc -O2 -include "$W/build/bfd/config.h" -I"$W/build/bfd" -I"$SRC/bfd" -I"$SRC/include" -I"$W/build" \
     "$HERE/slotdis.c" -o "$W/slotdis" \
     "$W/build/opcodes/.libs/libopcodes.a" "$W/build/bfd/.libs/libbfd.a" \
-    "$W/build/libiberty/libiberty.a" -lz -ldl
+    "$W/build/libsframe/.libs/libsframe.a" "$W/build/libiberty/libiberty.a" -lz -ldl
 "$W/build/binutils/objdump" --version
 printf 'Oracle: %s\n' "$W/slotdis"
