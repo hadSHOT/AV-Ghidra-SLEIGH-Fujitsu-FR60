@@ -39,12 +39,30 @@ jobs:
           archives=(dist/*.zip)
           [[ ${#archives[@]} -eq 1 ]]
           unzip -o "${archives[0]}" -d "$GHIDRA_INSTALL_DIR/Ghidra/Extensions"
+      - name: Cache GNU source archive
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/binutils-2.45.tar.xz
+          key: binutils-2.45-c50c0e7f9cb188980e2cc97e4537626b1672441815587f1eab69d2a1bfbef5d2
       - name: Build GNU reference decoder
         env:
           # Official release announcement: https://sourceware.org/pipermail/binutils/2025-July/142967.html
           BINUTILS_SHA256: c50c0e7f9cb188980e2cc97e4537626b1672441815587f1eab69d2a1bfbef5d2
         run: |
-          curl --fail --location --retry 3 https://ftp.gnu.org/gnu/binutils/binutils-2.45.tar.xz -o "$RUNNER_TEMP/binutils-2.45.tar.xz"
+          set -euo pipefail
+          archive="$RUNNER_TEMP/binutils-2.45.tar.xz"
+          verify() { printf '%s  %s\n' "$BINUTILS_SHA256" "$1" | sha256sum -c -; }
+          if ! verify "$archive"; then
+            rm -f "$archive" "$archive.part"
+            for base in https://ftp.gnu.org/gnu/binutils https://ftpmirror.gnu.org/binutils https://sourceware.org/pub/binutils/releases; do
+              if curl --fail --location --retry 2 --retry-all-errors --connect-timeout 15 --max-time 180 "$base/binutils-2.45.tar.xz" -o "$archive.part" && verify "$archive.part"; then
+                mv "$archive.part" "$archive"
+                break
+              fi
+              rm -f "$archive.part"
+            done
+          fi
+          verify "$archive"
           JOBS=2 bash test/build-fr30-oracle.sh "$RUNNER_TEMP/binutils-2.45.tar.xz" "$RUNNER_TEMP/fr30"
       - name: Reproduce decode results
         env:
