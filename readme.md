@@ -8,8 +8,8 @@ Goals: preserve and improve FR60; verify FR81 completeness and correctness; esta
 
 | Target | Status |
 |---|---|
-| FR60 | Upstream reports decode and emulator verification; not yet reproduced here. Flag and stack defects are recorded. |
-| FR81 | **Do not rely on FPU semantics.** FLDM, FSTM, FLD/FST displacement and FsTOi defects are confirmed; FPU instructions are not covered by tests. |
+| FR60 | Upstream reports decode and emulator verification; not yet reproduced here. Interrupt, division, delay-slot, flag and stack defects are confirmed. |
+| FR81 | **Do not rely on FPU semantics.** FLDM, FSTM, FLD/FST displacement and FsTOi defects are confirmed, as is a wrong INT model; FPU instructions are not covered by tests. |
 | FR81S | Not validated. It is not assumed to be a separate ISA. |
 
 Known limitations include: INTE has no P-code; ELF import selects FR60, so choose FR81 manually; coprocessor operations are opaque. The full list is in the [audit register](docs/AUDIT.md).
