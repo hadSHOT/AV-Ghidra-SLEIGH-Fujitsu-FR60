@@ -1,12 +1,14 @@
 # Roadmap
 
+FR81/FR81S is the primary development target. Preserve FR60 compatibility through shared-core regression tests; defer the exhaustive FR60 audit until after FR81 validation. FR81S compatibility remains subject to validation.
+
 Confirmed Critical defects (FR-DEF-001..003, FR-DEF-013) may be scheduled into FR-AUD-10 early, right after FR-AUD-01, without waiting for the full audit.
 
 | Stage | Name | Status |
 |---|---|---|
-| FR-AUD-00 | Baseline & Architecture Audit | IN REVIEW |
-| FR-AUD-01 | Build & Test Reproduction | NEXT |
-| FR-AUD-02 | FR60 Instruction Coverage | PLANNED |
+| FR-AUD-00 | Baseline & Architecture Audit | COMPLETED |
+| FR-AUD-01 | Build & Test Reproduction | IN PROGRESS |
+| FR-AUD-02 | FR60 Instruction Coverage | DEFERRED |
 | FR-AUD-03 | FR81 Instruction Coverage | PLANNED |
 | FR-AUD-04 | Opcode & Encoding Validation | PLANNED |
 | FR-AUD-05 | P-code Semantic Audit | PLANNED |
@@ -55,7 +57,7 @@ Confirmed Critical defects (FR-DEF-001..003, FR-DEF-013) may be scheduled into F
 
 - Goal: Verify opcodes, operands, lengths, reserved encodings.
 - Scope boundary: Decoding only.
-- Dependencies: 02, 03.
+- Dependencies: 03 for FR81; 02 for exhaustive FR60 coverage. Shared-core regression checks remain required.
 - Deliverables: Manual-derived test vectors.
 - Exit criteria: All matrix rows have a decoding status.
 
