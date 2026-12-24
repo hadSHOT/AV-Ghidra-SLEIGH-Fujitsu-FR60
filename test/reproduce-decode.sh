@@ -12,7 +12,7 @@ for corpus in first fuzz; do
     for lang in fr81 fr60; do
         bash "$HERE/ghidra-slots.sh" "$lang:BE:16:default" "$W/$corpus.bin" 6 "$W/$lang-$corpus.txt"
         python3 "$HERE/compare.py" "$W/$lang-$corpus.txt" "$W/$corpus.ref" > "$W/$lang-$corpus.cmp"
-        python3 "$HERE/strict_decode.py" "$lang" "$corpus" "$W/$lang-$corpus.txt" "$W/$corpus.ref" > "$W/$lang-$corpus.json" || status=1
+        python3 "$HERE/strict_decode.py" "$lang" "$corpus" "$W/$lang-$corpus.txt" "$W/$corpus.ref" --binary "$W/$corpus.bin" --details "$W/$lang-$corpus.details.jsonl" > "$W/$lang-$corpus.json" || status=1
         cat "$W/$lang-$corpus.json"
     done
 done
