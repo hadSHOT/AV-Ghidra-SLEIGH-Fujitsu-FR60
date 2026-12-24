@@ -8,7 +8,7 @@ Goals: preserve and improve FR60; verify FR81 completeness and correctness; esta
 
 | Target | Status |
 |---|---|
-| FR60 | Upstream reports decode and emulator verification; not yet reproduced here. Interrupt, division, delay-slot, flag and stack defects are confirmed. |
+| FR60 | Upstream reports decode and emulator verification; not yet reproduced here. Interrupt, division, delay-slot (`JMP:D`, `CALL:D`), flag and ILM defects are confirmed against the FR Family manual, which does not name FR60; see [confirmation by architecture](docs/AUDIT.md#confirmation-by-architecture). |
 | FR81 | **Do not rely on FPU semantics.** FLDM, FSTM, FLD/FST displacement and FsTOi defects are confirmed, as is a wrong INT model; FPU instructions are not covered by tests. |
 | FR81S | Not validated. It is not assumed to be a separate ISA. |
 
@@ -22,7 +22,10 @@ Documentation: [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Upstream b
 
 Ghidra-Rare fork: the FR60/FR81 languages and public-source binary results are documented in
 [GHIDRA-RARE.md](GHIDRA-RARE.md), with original authorship in [CREDITS.md](CREDITS.md).
-Install the Ghidra 12 release zip from this fork's Releases page.
+Install the Ghidra 12 release zip from the upstream release page.
+
+> Fork note: this fork has no releases yet. For Ghidra 12.2 use `ghidra_12.2_PUBLIC_20261025_FR60.zip` from the
+> [aleph-void release ghidra-rare-v1.0.0](https://github.com/aleph-void/AV-Ghidra-SLEIGH-Fujitsu-FR60/releases/tag/ghidra-rare-v1.0.0).
 
 This repository contains a plugin for Ghidra that enables decompilation support for FR60 processors from Fujitsu. In
 particular this project targets the MB91302A used in the PlayStation PSX. It includes a loader for the DVRP firmware
@@ -41,6 +44,8 @@ export GHIDRA_INSTALL_DIR=/path/to/ghidra_12.1.4_PUBLIC
 ```
 
 ## Installing
+> Fork note: the link below is the original project by Darren Thompson. For Ghidra 12.2 use the upstream release named above.
+
 Builds are distributed on the [RELEASES](https://github.com/desrdev/ghidra-fr60/releases) page. These can be installed
 directly into Ghidra by selecting `File -> Install Extensions` from the main Ghidra UI.
 
