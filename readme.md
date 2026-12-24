@@ -1,5 +1,25 @@
 Fujitsu FR60 Ghidra Plugin
 ----
+## About this fork
+
+This fork ([hadSHOT/AV-Ghidra-SLEIGH-Fujitsu-FR60](https://github.com/hadSHOT/AV-Ghidra-SLEIGH-Fujitsu-FR60)) develops the Ghidra processor extension for Fujitsu FR60 and FR81. Lineage: [desrdev/ghidra-fr60](https://github.com/desrdev/ghidra-fr60) (original author Darren Thompson) → [aleph-void/AV-Ghidra-SLEIGH-Fujitsu-FR60](https://github.com/aleph-void/AV-Ghidra-SLEIGH-Fujitsu-FR60) (Ghidra-Rare corrections and tests) → this fork. License: [Apache-2.0](LICENSE). See [CREDITS.md](CREDITS.md).
+
+Goals: preserve and improve FR60; verify FR81 completeness and correctness; establish documented FR81/FR81S compatibility; validate encodings and P-code; extend tests without FR60 regressions; keep changes mergeable upstream. FR30, FR80 and other generations are out of mandatory scope.
+
+| Target | Status |
+|---|---|
+| FR60 | Upstream reports decode and emulator verification; not yet reproduced here. Flag and stack defects are recorded. |
+| FR81 | **Do not rely on FPU semantics.** FLDM, FSTM, FLD/FST displacement and FsTOi defects are confirmed; FPU instructions are not covered by tests. |
+| FR81S | Not validated. It is not assumed to be a separate ISA. |
+
+Known limitations include: INTE has no P-code; ELF import selects FR60, so choose FR81 manually; coprocessor operations are opaque. The full list is in the [audit register](docs/AUDIT.md).
+
+Releases for this code base, including a Ghidra 12.2 build, are published by [aleph-void](https://github.com/aleph-void/AV-Ghidra-SLEIGH-Fujitsu-FR60/releases/tag/ghidra-rare-v1.0.0). This fork has no releases of its own. The text below is the inherited upstream README.
+
+Documentation: [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Upstream baseline](docs/UPSTREAM_BASELINE.md) · [Architecture](docs/ARCHITECTURE.md) · [Audit](docs/AUDIT.md) · [Validation](docs/VALIDATION.md) · [References](docs/REFERENCES.md)
+
+## Upstream README
+
 Ghidra-Rare fork: the FR60/FR81 languages and public-source binary results are documented in
 [GHIDRA-RARE.md](GHIDRA-RARE.md), with original authorship in [CREDITS.md](CREDITS.md).
 Install the Ghidra 12 release zip from this fork's Releases page.

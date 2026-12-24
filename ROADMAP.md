@@ -1,0 +1,132 @@
+# Roadmap
+
+Confirmed Critical defects (FR-DEF-001..003) may be scheduled into FR-AUD-10 early, right after FR-AUD-01, without waiting for the full audit.
+
+| Stage | Name | Status |
+|---|---|---|
+| FR-AUD-00 | Baseline & Architecture Audit | IN REVIEW |
+| FR-AUD-01 | Build & Test Reproduction | NEXT |
+| FR-AUD-02 | FR60 Instruction Coverage | PLANNED |
+| FR-AUD-03 | FR81 Instruction Coverage | PLANNED |
+| FR-AUD-04 | Opcode & Encoding Validation | PLANNED |
+| FR-AUD-05 | P-code Semantic Audit | PLANNED |
+| FR-AUD-06 | Registers & Processor Flags | PLANNED |
+| FR-AUD-07 | FPU, MPU, Exceptions & Interrupts | PLANNED |
+| FR-AUD-08 | ABI & Calling Convention | PLANNED |
+| FR-AUD-09 | Automated Test Expansion | PLANNED |
+| FR-AUD-10 | Defect Remediation | PLANNED |
+| FR-AUD-11 | MB9159x Firmware Validation | PLANNED |
+| FR-AUD-12 | MB9157x Firmware Validation | DEFERRED |
+| FR-AUD-13 | Stable Release Preparation | PLANNED |
+
+## FR-AUD-00: Baseline & Architecture Audit
+
+- Goal: Fix the baseline and document it.
+- Scope boundary: Documentation only.
+- Dependencies: None.
+- Deliverables: README, roadmap, changelog, docs/.
+- Exit criteria: PR reviewed; no code or CI changes.
+
+## FR-AUD-01: Build & Test Reproduction
+
+- Goal: Build with Ghidra 12.2 and run the upstream suite.
+- Scope boundary: No semantic fixes.
+- Dependencies: 00.
+- Deliverables: Logs, versions, reproduced figures.
+- Exit criteria: Each upstream figure marked reproduced or not, with reason.
+
+## FR-AUD-02: FR60 Instruction Coverage
+
+- Goal: Map every FR60 manual instruction to a constructor.
+- Scope boundary: Presence only.
+- Dependencies: 01, FR60 manual.
+- Deliverables: FR60 matrix.
+- Exit criteria: Every instruction listed with implementation status.
+
+## FR-AUD-03: FR81 Instruction Coverage
+
+- Goal: Same for FR81.
+- Scope boundary: Presence only.
+- Dependencies: 01, FR81 manual.
+- Deliverables: FR81 matrix.
+- Exit criteria: Every instruction listed; removed FR60 instructions identified.
+
+## FR-AUD-04: Opcode & Encoding Validation
+
+- Goal: Verify opcodes, operands, lengths, reserved encodings.
+- Scope boundary: Decoding only.
+- Dependencies: 02, 03.
+- Deliverables: Manual-derived test vectors.
+- Exit criteria: All matrix rows have a decoding status.
+
+## FR-AUD-05: P-code Semantic Audit
+
+- Goal: Verify effects, flags, control flow, delay slots.
+- Scope boundary: Integer and control instructions.
+- Dependencies: 04.
+- Deliverables: Emulator tests, findings.
+- Exit criteria: All rows have a semantic status.
+
+## FR-AUD-06: Registers & Processor Flags
+
+- Goal: Verify PS, CCR, ILM, SSP/USP, special registers.
+- Scope boundary: Register model.
+- Dependencies: 02, 03.
+- Deliverables: Register specification and findings.
+- Exit criteria: Each register and bit field traced to a manual section.
+
+## FR-AUD-07: FPU, MPU, Exceptions & Interrupts
+
+- Goal: Verify FPU semantics, traps, interrupts, MPU.
+- Scope boundary: Architecture level, not peripherals.
+- Dependencies: 03, 06.
+- Deliverables: Tests and findings.
+- Exit criteria: Every item verified or recorded as limitation.
+
+## FR-AUD-08: ABI & Calling Convention
+
+- Goal: Verify cspec, DWARF, float arguments.
+- Scope boundary: Toolchain ABI.
+- Dependencies: 06, compiler evidence.
+- Deliverables: ABI note, test binaries.
+- Exit criteria: Each cspec rule has evidence.
+
+## FR-AUD-09: Automated Test Expansion
+
+- Goal: Regression suite for FR60 and FR81.
+- Scope boundary: Tests and test CI.
+- Dependencies: 04-08 (incremental).
+- Deliverables: Tests.
+- Exit criteria: Every confirmed defect has a failing-then-passing test.
+
+## FR-AUD-10: Defect Remediation
+
+- Goal: Fix confirmed defects in small PRs.
+- Scope boundary: Code changes; language IDs unchanged.
+- Dependencies: Finding confirmed with test; 01.
+- Deliverables: Fixes.
+- Exit criteria: No open Critical/High defects; FR60 regression passes.
+
+## FR-AUD-11: MB9159x Firmware Validation
+
+- Goal: Validate on FR81S firmware.
+- Scope boundary: Does not modify or gate the Mazda reverse-engineering project.
+- Dependencies: 01; critical fixes.
+- Deliverables: Anonymised validation report.
+- Exit criteria: Report with decode and analysis results.
+
+## FR-AUD-12: MB9157x Firmware Validation
+
+- Goal: Second FR81S validation target.
+- Scope boundary: Starts only when explicitly scheduled.
+- Dependencies: 11.
+- Deliverables: Validation report.
+- Exit criteria: Same as FR-AUD-11.
+
+## FR-AUD-13: Stable Release Preparation
+
+- Goal: Release an own build and offer fixes upstream.
+- Scope boundary: Packaging and CI review.
+- Dependencies: 09-11.
+- Deliverables: Release, upstream PRs.
+- Exit criteria: Tests pass on supported Ghidra versions.
