@@ -1,11 +1,12 @@
 name: Instruction Decode Reproduction
 on:
   workflow_dispatch:
-    inputs:
-      binutils_sha256:
-        description: Independently verified SHA-256 of GNU binutils 2.45 tar.xz
-        required: true
-        type: string
+  push:
+    branches: [fr-aud-01-build-reproduction]
+    paths:
+      - 'test/**'
+      - '.github/workflows/decode-reproduction.yml'
+      - 'data/languages/**'
 permissions:
   contents: read
 jobs:
@@ -38,7 +39,8 @@ jobs:
           unzip -o "${archives[0]}" -d "$GHIDRA_INSTALL_DIR/Ghidra/Extensions"
       - name: Build GNU reference decoder
         env:
-          BINUTILS_SHA256: ${{ inputs.binutils_sha256 }}
+          # Official release announcement: https://sourceware.org/pipermail/binutils/2025-July/142967.html
+          BINUTILS_SHA256: c50c0e7f9cb188980e2cc97e4537626b1672441815587f1eab69d2a1bfbef5d2
         run: |
           curl --fail --location --retry 3 https://ftp.gnu.org/gnu/binutils/binutils-2.45.tar.xz -o "$RUNNER_TEMP/binutils-2.45.tar.xz"
           JOBS=2 bash test/build-fr30-oracle.sh "$RUNNER_TEMP/binutils-2.45.tar.xz" "$RUNNER_TEMP/fr30"
