@@ -24,6 +24,8 @@ jobs:
         with:
           auth_token: ${{ secrets.GITHUB_TOKEN }}
           version: '12.2'
+      - name: Test strict comparator
+        run: python3 -m unittest discover -s test -p test_strict_decode.py -v
       - name: Install build dependencies
         run: sudo apt-get update && sudo apt-get install -y build-essential bison flex texinfo zlib1g-dev
       - name: Build and install extension
