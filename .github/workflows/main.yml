@@ -11,10 +11,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ghidra:
-          - "12.2"
-          - "12.0"
-          - "12.0.4"
+        include:
+          - ghidra: "12.2"
+            java: "25"
+          - ghidra: "12.0"
+            java: "21"
+          - ghidra: "12.0.4"
+            java: "21"
 
     steps:
     - name: Clone Repository
@@ -24,7 +27,7 @@ jobs:
       uses: actions/setup-java@v4
       with:
         distribution: 'temurin'
-        java-version: '21'
+        java-version: ${{ matrix.java }}
 
     - name: Install Gradle
       uses: gradle/actions/setup-gradle@v3
@@ -41,6 +44,16 @@ jobs:
         gradle --version
         grep -E '^application\.(version|gradle\.version|java\.min)=' "$GHIDRA_INSTALL_DIR/Ghidra/application.properties"
 
+    - name: Compile SLEIGH languages
+      shell: bash
+      run: |
+        set -euo pipefail
+        for lang in fr60 fr81; do
+          rm -f "data/languages/$lang.sla"
+          bash "$GHIDRA_INSTALL_DIR/support/sleigh" "data/languages/$lang.slaspec"
+          test -s "data/languages/$lang.sla"
+        done
+
     - name: Build
       run: gradle buildExtension -PGHIDRA_INSTALL_DIR=${{ env.GHIDRA_INSTALL_DIR }}
 
@@ -52,8 +65,12 @@ jobs:
         assert len(archives) == 1, archives
         with zipfile.ZipFile(archives[0]) as z:
             names = z.namelist()
+            assert z.testzip() is None, "Corrupt ZIP"
             for lang in ("fr60", "fr81"):
-                assert any(n.endswith("/data/languages/" + lang + ".sla") for n in names), lang
+                suffix = "data/languages/" + lang + ".sla"
+                matches = [n for n in names if n == suffix or n.endswith("/" + suffix)]
+                assert len(matches) == 1, (lang, names)
+                assert z.read(matches[0]) == pathlib.Path(suffix).read_bytes(), lang
                 print("Packaged:", lang + ".sla")
         PY
         sha256sum dist/*.zip
