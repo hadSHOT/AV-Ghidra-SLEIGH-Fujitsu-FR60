@@ -1,6 +1,6 @@
 # Roadmap
 
-Confirmed Critical defects (FR-DEF-001..003) may be scheduled into FR-AUD-10 early, right after FR-AUD-01, without waiting for the full audit.
+Confirmed Critical defects (FR-DEF-001..003, FR-DEF-013) may be scheduled into FR-AUD-10 early, right after FR-AUD-01, without waiting for the full audit.
 
 | Stage | Name | Status |
 |---|---|---|
