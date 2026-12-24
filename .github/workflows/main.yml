@@ -1,13 +1,18 @@
 name: Build
 on: [push, pull_request, workflow_dispatch]
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
 
     strategy:
+      fail-fast: false
       matrix:
         ghidra:
+          - "12.2"
           - "12.0"
           - "12.0.4"
 
@@ -30,11 +35,32 @@ jobs:
         auth_token: ${{ secrets.GITHUB_TOKEN }}
         version: ${{ matrix.ghidra }}
 
+    - name: Record toolchain
+      run: |
+        java -version
+        gradle --version
+        grep -E '^application\.(version|gradle\.version|java\.min)=' "$GHIDRA_INSTALL_DIR/Ghidra/application.properties"
+
     - name: Build
       run: gradle buildExtension -PGHIDRA_INSTALL_DIR=${{ env.GHIDRA_INSTALL_DIR }}
+
+    - name: Verify packaged SLEIGH languages
+      run: |
+        python3 - <<'PY'
+        import pathlib, zipfile
+        archives = list(pathlib.Path("dist").glob("*.zip"))
+        assert len(archives) == 1, archives
+        with zipfile.ZipFile(archives[0]) as z:
+            names = z.namelist()
+            for lang in ("fr60", "fr81"):
+                assert any(n.endswith("/data/languages/" + lang + ".sla") for n in names), lang
+                print("Packaged:", lang + ".sla")
+        PY
+        sha256sum dist/*.zip
 
     - name: Upload artifacts
       uses: actions/upload-artifact@v4
       with:
         name: fr60_Ghidra_${{ matrix.ghidra }}
-        path: dist/*fr60.zip
+        path: dist/*.zip
+        if-no-files-found: error
