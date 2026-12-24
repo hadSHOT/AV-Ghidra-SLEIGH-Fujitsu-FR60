@@ -53,3 +53,26 @@ Statuses per instruction: implementation (`absent`, `partial`, `present`), decod
 | BP-relative, LCALL, SRCH* | FR81 | Present; completeness unverified | Not validated here | Defects or questions: see audit; not validated | No |
 | FPU moves, loads, stores, FLDM, FSTM | FR81 | Present; completeness unverified | Not validated here | Defects or questions: see audit; not validated | No |
 | FPU arithmetic, compare, convert, FBcc | FR81 | Present; completeness unverified | Not validated here | Defects or questions: see audit; not validated | No |
+
+
+## FR-AUD-01.4 — Decode reproduction (Ghidra 12.2)
+
+Verified CI: [run 51662002345](https://github.com/hadSHOT/AV-Ghidra-SLEIGH-Fujitsu-FR60/actions/runs/51662002345), commit `10b6d4c5ae22d00fd9ee5655d9998693b876b557`. GNU binutils 2.45 FR30, seed 1, six-byte slots. Both language builds and all four decode comparisons passed.
+
+| Metric | FR60 first | FR60 fuzz | FR81 first | FR81 fuzz |
+|---|---:|---:|---:|---:|
+| Slots | 196608 | 100000 | 196608 | 100000 |
+| Both decode | 192882 | 98100 | 193098 | 98202 |
+| Exact normalized text | 192882 | 98092 | 192690 | 97979 |
+| Modulo-normalized text | 192882 | 98100 | 192690 | 97987 |
+| Unknown reference operand | 0 | 0 | 408 | 215 |
+| Unexplained mismatch | 0 | 0 | 0 | 0 |
+| Ghidra only | 0 | 0 | 1143 | 566 |
+| Reference only | 1020 | 512 | 804 | 410 |
+| Both reject | 2706 | 1388 | 1563 | 822 |
+
+FR81 first exact-match and Ghidra-only counts reproduce the published upstream values. Additional counts and FR81 fuzz expectations are observed local CI baselines, not independent architectural truth. The initial strict comparator incorrectly equated exact matches with both-decode counts for FR81 first. GNU FR30 prints unknown operands for certain FR81 system-register instructions; classification requires equal lengths and matching normalized text except for explicit unknown operands corresponding to BP, FCR, ESR or DBR. These cases are not counted as matches. Neither decoder-only cases nor unknown operands establish ISA correctness.
+
+The legacy comparator's semantic metric means text normalization, not P-code execution. The strict comparator rejects missing or duplicate slots and fails on unexplained differences or baseline count changes. Aggregate counts do not guarantee per-slot regression equivalence. JSONL evidence includes slot bytes and both decoder outputs for non-normalized both-decode differences.
+
+[Evidence artifact](https://github.com/hadSHOT/AV-Ghidra-SLEIGH-Fujitsu-FR60/actions/runs/51662002345/artifacts/17798782432) (21 files; 6075445 bytes). Artifact retention is controlled by GitHub. Constructor reachability, independent FR81 encoding verification and P-code execution remain separate outstanding checks.
