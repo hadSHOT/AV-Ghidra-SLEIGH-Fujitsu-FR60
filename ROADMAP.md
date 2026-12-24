@@ -37,6 +37,20 @@ Confirmed Critical defects (FR-DEF-001..003, FR-DEF-013) may be scheduled into F
 - Deliverables: Logs, versions, reproduced figures.
 - Exit criteria: Each upstream figure marked reproduced or not, with reason.
 
+| Substage | Status |
+|---|---|
+| FR-AUD-01.1 Baseline & Development Priorities | COMPLETED |
+| FR-AUD-01.2 Build Environment & Toolchain | COMPLETED |
+| FR-AUD-01.3 Extension Build & SLEIGH Compilation | COMPLETED |
+| FR-AUD-01.4 Instruction Decode & Coverage Tests | IN PROGRESS |
+| FR-AUD-01.5 P-code Emulator Tests | PLANNED |
+| FR-AUD-01.6 Real Binary Analysis Tests | PLANNED |
+| FR-AUD-01.7 Reproduction Report & Review | PLANNED |
+
+Build evidence: [CI run 51649727360](https://github.com/hadSHOT/AV-Ghidra-SLEIGH-Fujitsu-FR60/actions/runs/51649727360), commit `e52f38e`. Ghidra 12.2/JDK 25 and 12.0, 12.0.4/JDK 21 passed explicit FR60 and FR81 SLEIGH compilation, extension packaging, byte-for-byte SLA verification and artifact upload. Three artifacts are available. This is build evidence, not instruction correctness evidence.
+
+Release policy: branch pushes, PRs and manual builds produce artifacts only. Version tags matching `ghidra-rare-vMAJOR.MINOR.PATCH` (optionally `-alpha.N`, `-beta.N`, `-rc.N`) trigger the local release workflow, which requires ancestry on ghidra-rare and successful builds. Publication is not yet exercised; semantic test gates must be added before stable release. No scheduled publication.
+
 ## FR-AUD-02: FR60 Instruction Coverage
 
 - Goal: Map every FR60 manual instruction to a constructor.
@@ -73,7 +87,7 @@ Confirmed Critical defects (FR-DEF-001..003, FR-DEF-013) may be scheduled into F
 
 - Goal: Verify PS, CCR, ILM, SSP/USP, special registers.
 - Scope boundary: Register model.
-- Dependencies: 02, 03.
+- Dependencies: 03 for FR81; 02 for exhaustive FR60 coverage.
 - Deliverables: Register specification and findings.
 - Exit criteria: Each register and bit field traced to a manual section.
 
