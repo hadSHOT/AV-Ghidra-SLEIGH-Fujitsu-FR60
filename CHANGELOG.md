@@ -38,3 +38,5 @@ FR-AUD-00 made no executable code, language definition, test or CI change.
 ### FR-AUD-01.6R-CI
 
 - Replaced automatic heavy push/PR checks with opt-in profiles, lightweight push checks and controlled request commits. Verified lightweight and request runs at 2d0a25c. Added installed cross-toolchain cache and selected-job result gate; operational verification pending. See [CI policy](docs/CI_POLICY.md).
+
+FR-AUD-01.6R-CI disposition: **COMPLETED WITH DEFERRED VERIFICATION**. At `186711ef30ac96495c988375622e40e4987032e2`, Lightweight Checks [51838427542](https://github.com/hadSHOT/AV-Ghidra-SLEIGH-Fujitsu-FR60/actions/runs/51838427542) and Controlled CI [51838427597](https://github.com/hadSHOT/AV-Ghidra-SLEIGH-Fujitsu-FR60/actions/runs/51838427597) succeeded, including request and result jobs; five jobs intentionally skipped. Heavy profiles, cache cold/warm runs, cancellation and manual dispatch remain deferred operational checks. Full CI on current HEAD remains required before merge. Resume FR-AUD-01.6R.5.
