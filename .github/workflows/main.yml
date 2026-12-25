@@ -24,6 +24,8 @@ jobs:
             java: "21"
           - ghidra: "12.0.4"
             java: "21"
+          - ghidra: "12.1.4"
+            java: "21"
 
     steps:
     - name: Clone Repository
