@@ -32,3 +32,5 @@ FR-AUD-00 made no executable code, language definition, test or CI change.
 - Completed decode regression hardening with owner-approved deferred operational verification; PR and read-only release rehearsal passed, including controlled failed-step blocking. Resumed FR-AUD-01.5. No production semantics changed.
 
 - Reproduced nine shared-core emulator cases for each language and verified strict negative controls in push, PR and rehearsal CI at 4c0e00c. Added semantic-only ADD mutation and SLA restoration checks, and moved toolchain symlinks outside evidence. Follow-up CI pending.
+
+- Completed FR-AUD-01.5 after successful push, PR and rehearsal CI at c8b5201; verified semantic ADD mutation rejection, SLA restoration and optimized evidence (10869155 bytes). Started FR-AUD-01.6 real binary reproduction audit. No production semantics changed.
