@@ -685,3 +685,7 @@ for h in ('07dc0004', '07dc0020', '17dc8000', '07d40000', '8f01', 'ad10'):
         print('   ', pypcode.PcodePrettyPrinter.fmt_op(op))
 EOF
 ```
+
+## FR-AUD-01.4 reproduction follow-up
+
+Full-tree constructor coverage reproduced numerically (FR81 401/408 with additional FLDM corpus; FR60 251/258). See VALIDATION.md. The six unobserved immediate constructors have opcode prefixes op7 52, 50, 54, 5A, 58, 5C (hex), each partitioned by the corresponding op8 pair A4/A5, A0/A1, A8/A9, B4/B5, B0/B1, B8/B9. CC RA (cc=0) overlaps explicit BRA and BRA:D. This establishes opcode-prefix overlap, not a formal proof of compiler selection for every context. No defect status is changed; FR-DEF-001 remains confirmed. GNU FR30 is not an independent FR81 oracle.
