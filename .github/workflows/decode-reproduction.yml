@@ -2,10 +2,7 @@ name: Instruction Decode Reproduction
 on:
   workflow_dispatch:
   workflow_call:
-  pull_request:
-    branches: [ghidra-rare]
-  push:
-    branches: [ghidra-rare, fr-aud-01-build-reproduction]
+
 permissions:
   contents: read
 jobs:
