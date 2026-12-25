@@ -42,8 +42,8 @@ Confirmed Critical defects (FR-DEF-001..003, FR-DEF-013) may be scheduled into F
 | FR-AUD-01.1 Baseline & Development Priorities | COMPLETED |
 | FR-AUD-01.2 Build Environment & Toolchain | COMPLETED |
 | FR-AUD-01.3 Extension Build & SLEIGH Compilation | COMPLETED |
-| FR-AUD-01.4 Instruction Decode & Coverage Tests | IN PROGRESS |
-| FR-AUD-01.5 P-code Emulator Tests | PLANNED |
+| FR-AUD-01.4 Instruction Decode & Coverage Tests | COMPLETED |
+| FR-AUD-01.5 P-code Emulator Tests | IN PROGRESS |
 | FR-AUD-01.6 Real Binary Analysis Tests | PLANNED |
 | FR-AUD-01.7 Reproduction Report & Review | PLANNED |
 
