@@ -29,7 +29,7 @@ p=Path(sys.argv[1])
 s=p.read_text()
 pairs = [(":FADDs ",":TEMPADD "),(":FSUBs ",":FADDs "),(":TEMPADD ",":FSUBs ")] if sys.argv[2]=="mnemonic" else [(":FDIVs frk, frj, fri is",":FDIVs frj, frk, fri is")]
 if sys.argv[2]=="fldm":
-    pairs=[("fldm_fr13:\tFR13\t", "fldm_fr13:\tFR12\t")]
+    pairs=[("fldm_fr13:\tFR13\t", "fldm_fr13:\tFR12\t"), ("is FR13 & fldm_fr14 & fldm13=1 & fldm14=0", "is FR12 & fldm_fr14 & fldm13=1 & fldm14=0")]
 elif sys.argv[2]=="shared":
     pairs=[(":ADD rj, ri is op8=0xa6",":ADDMUT rj, ri is op8=0xa6")]
 for old,new in pairs:
