@@ -3,7 +3,7 @@
 from pathlib import Path
 import os
 import subprocess
-import sys
+import argparse
 
 TESTS = [
     ("add", ["ldi:8 5,r0", "ldi:8 7,r1", "add r1,r0"], {}, {"R0": 12}),
@@ -19,9 +19,13 @@ TESTS = [
 
 
 def main():
-    out = Path(sys.argv[1])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('outdir', type=Path)
+    parser.add_argument('--break', dest='broken', choices=[t[0] for t in TESTS])
+    args = parser.parse_args()
+    out = args.outdir
     out.mkdir(parents=True, exist_ok=True)
-    broken = sys.argv[sys.argv.index("--break") + 1] if "--break" in sys.argv else None
+    broken = args.broken
     lines = [".text", ".globl _start", "_start:"]
     for name, code, _, _ in TESTS:
         lines.append(f"t_{name}:")
