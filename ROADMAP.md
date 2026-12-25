@@ -166,3 +166,16 @@ Exit criteria disposition: FR-REV-001 resolved; FR-REV-002 implemented with oper
 - Dependencies: 09-11.
 - Deliverables: Release, upstream PRs.
 - Exit criteria: Tests pass on supported Ghidra versions.
+
+### FR-AUD-01.5: Emulator reproduction status
+
+| Step | Scope | Status |
+|---|---|---|
+| 01.5.1 | Audit | COMPLETED |
+| 01.5.2 | GNU toolchain | VERIFIED |
+| 01.5.3 | Strict result validation | VERIFIED |
+| 01.5.4 | FR81 nine cases | VERIFIED |
+| 01.5.5 | FR60 nine cases | VERIFIED |
+| 01.5.6 | Negative control and semantic source mutation | CONTROL VERIFIED / MUTATION CI PENDING |
+| 01.5.7 | Reusable gate and artifact optimization | GATE VERIFIED / OPTIMIZATION CI PENDING |
+| 01.5.8 | Validation report | DRAFT / FINAL CI PENDING |
