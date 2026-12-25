@@ -37,19 +37,21 @@ Finding IDs `FR-AUD-001` (three digits) are questions; roadmap stages `FR-AUD-01
 
 "FR81" means checked against CM71-00105-1E. "FR60" means checked against the FR Family Instruction Manual CM71-00101-5E. That manual does not name FR60; FR81 manual 1.2 counts FR60 among the earlier FR Family. No FR60 hardware was tested.
 
-| Defect | FR60 | FR81 |
-|---|---|---|
-| FR-DEF-007 ADDC | Confirmed | Confirmed |
-| FR-DEF-008 SUBC | Confirmed | Confirmed |
-| FR-DEF-009 STM1 | Rejected | Rejected |
-| FR-DEF-013 INT | Confirmed | Confirmed |
-| FR-DEF-014 JMP:D, CALL:D @Ri | Confirmed | Confirmed |
-| FR-DEF-014 RET:D | Needs verification | Confirmed |
-| FR-DEF-015 DIV0S | Confirmed | Confirmed |
-| FR-DEF-016 DIV2 | Confirmed | Confirmed |
-| FR-DEF-017 MUL/MULU | Confirmed | Confirmed |
-| FR-DEF-018 ILM | Confirmed | Confirmed |
-| FR-DEF-022 LD @R15+,R15 | Confirmed, verify on hardware | Confirmed, verify on hardware |
+| Defect | FR60 | FR60 evidence | FR81 |
+|---|---|---|---|
+| FR-DEF-007 ADDC | Confirmed | MB91460 appendix A; FR Family manual | Confirmed |
+| FR-DEF-008 SUBC | Confirmed | MB91460 appendix A; FR Family manual | Confirmed |
+| FR-DEF-009 STM1 | Rejected | See FR-DEF-009 | Rejected |
+| FR-DEF-013 INT | Confirmed | MB91460 6.9.2, with 3.3 and 9.4.5 for vector contents | Confirmed |
+| FR-DEF-014 JMP:D, CALL:D @Ri | Confirmed | MB91460 7.4.1 | Confirmed |
+| FR-DEF-014 RET:D | Confirmed | MB91460 7.4.2 | Confirmed |
+| FR-DEF-015 DIV0S | Confirmed | FR Family manual only | Confirmed |
+| FR-DEF-016 DIV2 | Confirmed | FR Family manual only | Confirmed |
+| FR-DEF-017 MUL/MULU | Confirmed | FR Family manual only | Confirmed |
+| FR-DEF-018 ILM | Confirmed | MB91460 5.2 | Confirmed |
+| FR-DEF-022 LD @R15+,R15 | Confirmed, verify on hardware | FR Family manual only | Confirmed, verify on hardware |
+
+The MB91460 Series Hardware Manual (MN705-00001-3v0-E) names FR60. It does not give the D0/D1 and Z rules of step division, the multiplication flag rules or the R15 special case of `LD`; those rows rest on the FR Family manual. Its 6.9.2 words the INT destination as the vector address itself; 3.3 and the reset description (9.4.5) show that the vector is read from that address. No FR60 hardware was tested.
 
 FR-DEF-001..006 and 019..021 concern FR81 only.
 
@@ -543,7 +545,7 @@ FR-DEF-001..006 and 019..021 concern FR81 only.
 - Category: Delay slots
 - Status: `CONFIRMED`; severity: High; architecture: FR60, FR81
 - Source: [`data/languages/fr60.sinc`](../data/languages/fr60.sinc); lines: 997-1037
-- Evidence: Manual 6.5.2: a delay slot that updates Ri or RP does not affect the branch destination. Reproduced for `JMP:D @R1`. FR Family manual 7.95 and 7.97 examples show JMP:D and CALL:D using the old Ri. It says nothing about RP changing in the RET:D slot, so RET:D is unverified for FR60.
+- Evidence: Manual 6.5.2: a delay slot that updates Ri or RP does not affect the branch destination. Reproduced for `JMP:D @R1`. FR Family manual 7.95 and 7.97 examples show JMP:D and CALL:D using the old Ri. MB91460 7.4.1 and 7.4.2 state that updating Ri or RP in the slot does not affect the target, which covers JMP:D, CALL:D @Ri and RET:D on FR60.
 - Impact: Wrong branch and return targets.
 - Next stage: FR-AUD-10
 
