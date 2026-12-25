@@ -16,6 +16,6 @@ The review's statement about unchanged Java applies to production Java only: tes
 
 CI run 51780616521 at ea3e154 passed nine unit tests, exact comparison of 855,360 slots, FLDM binary validation and constructor identity checks. Four compiled source mutations were rejected: mnemonic swap (6 slots), operand swap (1), FLDM register display (576), shared FR60 ADD mnemonic (768). FR-REV-001 is resolved for decode regression detection, not P-code correctness.
 
-The decode workflow now runs on PRs targeting ghidra-rare and pushes to ghidra-rare without path filters, and is callable by the release workflow. Publication depends on both build and decode jobs. PR/default-branch/release execution and branch protection remain to be verified; no release was published.
+The decode workflow now runs on PRs targeting ghidra-rare and pushes to ghidra-rare without path filters, and is callable by the release workflow. Publication depends on both build and decode jobs. PR execution and read-only release rehearsal verified at 875d86f (runs 51790399456 and 51790399663). Default-branch push, actual tagged publication and branch protection remain unverified; no release was published.
 
 Build run 51784212132 at 19944dc verified all four Ghidra versions, including 12.1.4/JDK 21. FR-REV-004 is resolved for build compatibility only. Decode run 51784212181 passed all regression checks. FR-REV-005 documentation corrections are implemented; final review remains pending. FR-REV-003 policy is defined, but no intentional semantic baseline update has yet been exercised.
