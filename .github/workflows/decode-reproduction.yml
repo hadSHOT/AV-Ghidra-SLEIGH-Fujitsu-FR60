@@ -1,12 +1,11 @@
 name: Instruction Decode Reproduction
 on:
   workflow_dispatch:
+  workflow_call:
+  pull_request:
+    branches: [ghidra-rare]
   push:
-    branches: [fr-aud-01-build-reproduction]
-    paths:
-      - 'test/**'
-      - '.github/workflows/decode-reproduction.yml'
-      - 'data/languages/**'
+    branches: [ghidra-rare, fr-aud-01-build-reproduction]
 permissions:
   contents: read
 jobs:
