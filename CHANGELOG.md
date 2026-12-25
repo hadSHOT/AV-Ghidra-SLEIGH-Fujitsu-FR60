@@ -34,3 +34,7 @@ FR-AUD-00 made no executable code, language definition, test or CI change.
 - Reproduced nine shared-core emulator cases for each language and verified strict negative controls in push, PR and rehearsal CI at 4c0e00c. Added semantic-only ADD mutation and SLA restoration checks, and moved toolchain symlinks outside evidence. Follow-up CI pending.
 
 - Completed FR-AUD-01.5 after successful push, PR and rehearsal CI at c8b5201; verified semantic ADD mutation rejection, SLA restoration and optimized evidence (10869155 bytes). Started FR-AUD-01.6 real binary reproduction audit. No production semantics changed.
+
+### FR-AUD-01.6R-CI
+
+- Replaced automatic heavy push/PR checks with opt-in profiles, lightweight push checks and controlled request commits. Verified lightweight and request runs at 2d0a25c. Added installed cross-toolchain cache and selected-job result gate; operational verification pending. See [CI policy](docs/CI_POLICY.md).
