@@ -20,3 +20,11 @@ FR-AUD-00 made no executable code, language definition, test or CI change.
 - Local tag-only release workflow; branch builds upload artifacts without publishing releases.
 - Strict decode comparison, pinned GNU binutils 2.45 reference build, full-tree constructor reports, separate exhaustive FLDM corpus and utility regression tests.
 - Reproduced expanded constructor counts: FR81 401/408 and FR60 251/258. No instruction semantics changed.
+
+### FR-AUD-01.4R — Decode regression hardening
+
+- Version-controlled compressed golden decode records and manifest for both languages (855,360 slots), exact per-slot comparison and difference reports.
+- Four compiled source mutations, FLDM binary structure checks and constructor identity regression tests; nine unit tests pass.
+- Decode CI on PR/default-branch pushes and reusable release gate; publication requires build and decode success.
+- Restored Ghidra 12.1.4/JDK 21 build and fourth required release package. All four builds verified at 19944dc; runtime and release verification remain pending.
+- External review register and controlled baseline update policy. No production instruction semantics changed.
