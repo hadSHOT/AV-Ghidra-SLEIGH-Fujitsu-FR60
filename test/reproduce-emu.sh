@@ -3,14 +3,17 @@ set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 W=$(realpath -m "${1:?output directory}")
 TOOLS=$(realpath "${2:?GNU build directory}")
-mkdir -p "$W/tools"
-ln -sf "$TOOLS/gas/as-new" "$W/tools/fr30-elf-as"
-ln -sf "$TOOLS/binutils/objcopy" "$W/tools/fr30-elf-objcopy"
-ln -sf "$TOOLS/binutils/nm-new" "$W/tools/fr30-elf-nm"
-export FR30_TOOL_PREFIX="$W/tools/fr30-elf-"
+mkdir -p "$W"
+rm -rf "$W/tools"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+ln -sf "$TOOLS/gas/as-new" "$tmp/fr30-elf-as"
+ln -sf "$TOOLS/binutils/objcopy" "$tmp/fr30-elf-objcopy"
+ln -sf "$TOOLS/binutils/nm-new" "$tmp/fr30-elf-nm"
+export FR30_TOOL_PREFIX="$tmp/fr30-elf-"
 for tool in as objcopy nm; do
     "${FR30_TOOL_PREFIX}$tool" --version
-done
+done | tee "$W/toolchain-versions.txt"
 python3 "$HERE/emu_tests.py" "$W/positive"
 python3 "$HERE/emu_tests.py" "$W/negative" --break add
 cmp "$W/positive/emu.bin" "$W/negative/emu.bin"
@@ -31,3 +34,5 @@ for lang in fr81 fr60; do
         fi
     done
 done
+
+test ! -e "$W/tools"
