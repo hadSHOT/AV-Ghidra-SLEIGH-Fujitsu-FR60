@@ -99,3 +99,9 @@ PR and default-branch triggers and reusable release decode gate are configured; 
 ### Final decode regression disposition
 
 At 389acfb all five push/PR/rehearsal workflows passed (51791359317, 51791359260, 51791361577, 51791361541, 51791361527). The controlled failed-step scenario verified outcome=failure, passed=false and dependent skipped. Actual tagged publication, default-branch push, branch protection and unhandled failed-job behavior remain unverified. Owner approved deferral on 25 December 2026; emulator reproduction resumes independently.
+
+## FR-AUD-01.5 emulator reproduction
+
+Ghidra 12.2, JDK 25 and verified GNU binutils 2.45 reproduced all nine upstream shared-core cases for each language at 4c0e00c. Push 51796317585, PR 51796325809 and rehearsal 51796325871 passed: 18 positive cases per run and two expected ADD failures (R0=c, want d). Twelve utility tests passed per run; all five decode corpora remained unchanged. This is limited shared-core reproduction, not complete ISA or FR81S hardware validation.
+
+The follow-up semantic mutation harness changes only register ADD's result expression from addition to subtraction in a temporary source copy, for each language. It requires unchanged first-word corpus decode, exact ADD mismatch (fffffffe vs c), eight unaffected cases, byte-identical restored SLA and nine restored positive cases. These new checks await CI. Toolchain symlinks are now outside evidence; version output is retained. The previous artifact was 20009386 bytes; the optimized size awaits CI. A 180-second process timeout is not a per-instruction budget.
