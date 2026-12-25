@@ -95,3 +95,7 @@ Verified at `19944dc`: [Build & Test #58](https://github.com/hadSHOT/AV-Ghidra-S
 The Ghidra 12.2 gate passed nine unit tests, exact comparison of 855,360 slots (FR60 first/fuzz and FR81 first/fuzz/FLDM), structural validation of all 262,144 FLDM slots, and exact constructor identity (FR60 251/258, FR81 401/408). All five golden comparisons reported zero changed slots. Compiled source mutations were rejected: FADDs/FSUBs (6), FDIVs operands (1), FLDM register display (576), FR60 ADD mnemonic (768). Length and lost-slot mutations are utility-level tests, not compiled source mutations. Golden files preserve observed behavior including known defects; they are not an architectural oracle. See [baseline policy](BASELINE_POLICY.md).
 
 PR and default-branch triggers and reusable release decode gate are configured; working-branch push is verified. PR/default-branch execution, branch protection and tagged release execution remain pending. No release was published. Emulator and real-binary reproduction remain outstanding.
+
+### Final decode regression disposition
+
+At 389acfb all five push/PR/rehearsal workflows passed (51791359317, 51791359260, 51791361577, 51791361541, 51791361527). The controlled failed-step scenario verified outcome=failure, passed=false and dependent skipped. Actual tagged publication, default-branch push, branch protection and unhandled failed-job behavior remain unverified. Owner approved deferral on 25 December 2026; emulator reproduction resumes independently.
