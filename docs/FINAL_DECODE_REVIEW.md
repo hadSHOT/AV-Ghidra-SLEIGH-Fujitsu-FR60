@@ -15,3 +15,9 @@ CI at 5a4c6e7: Build & Test #65 (51787818783), Decode #44 (51787818676), both su
 - 01.4R.10.6–8: review disposition, final report and resume emulator reproduction.
 
 Default-branch push and actual tagged publication cannot be claimed verified before those events occur. No production semantics are fixed by this stage.
+
+## Documentation and rehearsal implementation
+
+Cross-checked roadmap, changelog, architecture, baseline policy, review register and current workflow definitions. Corrected stale roadmap status and clarified that instruction bytes are reconstructed from the verified corpus. Documentation alignment is complete for this scope; independent full review remains outstanding.
+
+The release rehearsal calls the actual reusable build and decode workflows with read-only permissions. It shares the release asset verification script with publication, tests missing, substituted and extra ZIPs, and checks that a skipped prerequisite blocks a dependent job. This is not a failed-prerequisite execution test. Actual tagged publication and default-branch push remain deferred. Branch protection cannot be inspected or configured through the available GitHub actions interface; manual repository settings verification is required. No release or tag created.
