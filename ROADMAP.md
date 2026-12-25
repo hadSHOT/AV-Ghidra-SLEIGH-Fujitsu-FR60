@@ -193,3 +193,7 @@ Exit criteria disposition: FR-REV-001 resolved; FR-REV-002 implemented with oper
 | 01.6.7 | Reproduction report and limitations | PLANNED |
 
 The upstream ELF loader selects FR60 for machine 84. These samples do not establish FR81-specific or FR81S firmware compatibility. Preserve upstream reproduction separately from any later FR81 raw-import experiment.
+
+### FR-AUD-01.6R-CI: CI Resource Optimization
+
+See [CI policy](docs/CI_POLICY.md). Trigger optimization, lightweight checks and light request verified. Heavy profiles, cache and concurrency implemented; operational verification pending. Full CI on current HEAD remains required before merge.
