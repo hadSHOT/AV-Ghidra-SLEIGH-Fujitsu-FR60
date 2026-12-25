@@ -71,6 +71,10 @@ jobs:
         run: bash test/mutate_decode.sh decode-results
       - name: Reproduce P-code emulator cases
         run: bash test/reproduce-emu.sh decode-results/emulator "$RUNNER_TEMP/fr30/build"
+      - name: Verify semantic-only mutations and restoration
+        run: bash test/mutate_emu.sh decode-results
+      - name: Verify emulator evidence excludes tools
+        run: test ! -e decode-results/emulator/tools
       - name: Upload evidence
         if: always()
         uses: actions/upload-artifact@v4
