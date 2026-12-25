@@ -26,8 +26,12 @@ jobs:
     needs: validate-tag
     uses: ./.github/workflows/main.yml
 
+  decode:
+    needs: validate-tag
+    uses: ./.github/workflows/decode-reproduction.yml
+
   publish:
-    needs: build
+    needs: [build, decode]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -62,4 +66,4 @@ jobs:
           fi
           gh release create "$GITHUB_REF_NAME" release/*.zip release/SHA256SUMS \
             --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
-            --notes "Build and packaged SLEIGH checks passed. See docs/AUDIT.md and docs/VALIDATION.md at this tag for known limitations and validation scope." "${args[@]}"
+            --notes "Build, packaged SLEIGH, golden decode and source mutation checks passed. See docs/AUDIT.md and docs/VALIDATION.md at this tag for known limitations and validation scope." "${args[@]}"
