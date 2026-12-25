@@ -47,18 +47,41 @@ def report(directory, lang):
     first, fuzz = registries["first"], registries["fuzz"]
     if {i: r[:2] for i, r in first.items()} != {i: r[:2] for i, r in fuzz.items()}:
         raise ValueError(f"{lang}: constructor registries differ")
+    extra = {}
+    if lang == "fr81":
+        stem = directory / "fr81-fldm"
+        slots = 262144
+        with stem.with_suffix(".txt").open() as stream:
+            count = 0
+            for count, record in enumerate(stream, 1):
+                off, length, mnemonic = record.split(maxsplit=2)
+                if int(off, 16) != (count-1)*6 or length != "4" or not mnemonic.startswith("FLDM"):
+                    raise ValueError("Invalid FLDM diagnostic decode")
+            if count != slots:
+                raise ValueError("Incomplete FLDM diagnostic corpus")
+        extra = load(Path(str(stem)+".txt.all-constructors.tsv"), slots, full=True)
+        root = load(Path(str(stem)+".txt.constructors.tsv"), slots)
+        if {k:v for k,v in extra.items() if k[0]=="instruction"} != root or sum(r[2] for r in root.values()) != slots:
+            raise ValueError("FLDM root accounting mismatch")
+        if {i:r[:2] for i,r in extra.items()} != {i:r[:2] for i,r in first.items()}:
+            raise ValueError("FLDM registry mismatch")
     rows = []
     for i, (source, line, hits, offset) in sorted(first.items()):
         other = fuzz[i]
         rows.append(dict(table=i[0], id=i[1], source=source, line=line, first_hits=hits,
-                         fuzz_hits=other[2], first_offset=offset, fuzz_offset=other[3]))
-    missing = [r for r in rows if not r["first_hits"] and not r["fuzz_hits"]]
+                         fuzz_hits=other[2], first_offset=offset, fuzz_offset=other[3], fldm_hits=extra.get(i, ("",0,0,"-"))[2],
+                         fldm_offset=extra.get(i, ("",0,0,"-"))[3]))
+    base_missing = [r for r in rows if not r["first_hits"] and not r["fuzz_hits"]]
+    missing = [r for r in base_missing if not r["fldm_hits"]]
+    added = [r for r in base_missing if r["fldm_hits"]]
     total, reached = len(rows), len(rows) - len(missing)
     result = dict(language=lang, total=total, reached=reached,
+                  first_fuzz_reached=total-len(base_missing), fldm_added=added,
                   first_reached=sum(r[2]>0 for r in first.values()),
                   fuzz_reached=sum(r[2]>0 for r in fuzz.values()),
                   expected_total=EXPECTED[lang][0], expected_reached=EXPECTED[lang][1],
-                  baseline_matched=(total, reached)==EXPECTED[lang],
+                  baseline_matched=(total, reached)==EXPECTED[lang] and
+                    total-len(base_missing)==({"fr81":398,"fr60":251}[lang]),
                   not_observed=missing, constructors=rows)
     (directory / f"{lang}-coverage.json").write_text(json.dumps(result, indent=2)+"\n")
     print(json.dumps({k:v for k,v in result.items() if k!="constructors"}, indent=2))
