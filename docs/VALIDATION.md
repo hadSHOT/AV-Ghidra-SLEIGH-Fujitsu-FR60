@@ -87,3 +87,11 @@ The legacy comparator's semantic metric means text normalization, not P-code exe
 | FR60 | 258 | 251 | 0 | 251 |
 
 The expanded counts match upstream numerically, not necessarily its exact methodology. The additional FR81 corpus exhausts four first words 07DC–07DF and all 65536 second words, with zero padding in six-byte slots (262144 slots). Original corpus counts are gated separately. All three binary corpora have SHA-256 manifests. The seven remaining unobserved constructors correspond to ADD, ADDN, CMP signed immediate aliases, LSL, LSR, ASR immediate aliases and CC RA (fr60.sinc lines 359, 392, 436, 702, 736, 770, 331). Formal shadowing proof remains outstanding. FLDM reachability does not resolve FR-DEF-001 or establish P-code correctness.
+
+## FR-AUD-01.4R — Regression hardening evidence
+
+Verified at `19944dc`: [Build & Test #58](https://github.com/hadSHOT/AV-Ghidra-SLEIGH-Fujitsu-FR60/actions/runs/51784212132) and [Decode #37](https://github.com/hadSHOT/AV-Ghidra-SLEIGH-Fujitsu-FR60/actions/runs/51784212181). All four builds passed (12.0, 12.0.4, 12.1.4 with JDK 21; 12.2 with JDK 25). Ghidra 12.1.4 reported Java minimum 21, OpenJDK 21.0.13.1 and Gradle 9.9.4. Packaging verified both SLA files. Runtime compatibility on older versions remains untested. Gradle cache restore returned HTTP 400 without failing either workflow.
+
+The Ghidra 12.2 gate passed nine unit tests, exact comparison of 855,360 slots (FR60 first/fuzz and FR81 first/fuzz/FLDM), structural validation of all 262,144 FLDM slots, and exact constructor identity (FR60 251/258, FR81 401/408). All five golden comparisons reported zero changed slots. Compiled source mutations were rejected: FADDs/FSUBs (6), FDIVs operands (1), FLDM register display (576), FR60 ADD mnemonic (768). Length and lost-slot mutations are utility-level tests, not compiled source mutations. Golden files preserve observed behavior including known defects; they are not an architectural oracle. See [baseline policy](BASELINE_POLICY.md).
+
+PR and default-branch triggers and reusable release decode gate are configured; working-branch push is verified. PR/default-branch execution, branch protection and tagged release execution remain pending. No release was published. Emulator and real-binary reproduction remain outstanding.
