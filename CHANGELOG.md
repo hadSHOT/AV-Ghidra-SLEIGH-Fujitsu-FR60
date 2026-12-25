@@ -28,3 +28,5 @@ FR-AUD-00 made no executable code, language definition, test or CI change.
 - Decode CI on PR/default-branch pushes and reusable release gate; publication requires build and decode success.
 - Restored Ghidra 12.1.4/JDK 21 build and fourth required release package. All four builds verified at 19944dc; runtime and release verification remain pending.
 - External review register and controlled baseline update policy. No production instruction semantics changed.
+
+- Completed decode regression hardening with owner-approved deferred operational verification; PR and read-only release rehearsal passed, including controlled failed-step blocking. Resumed FR-AUD-01.5. No production semantics changed.
