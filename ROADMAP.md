@@ -48,9 +48,9 @@ Confirmed Critical defects (FR-DEF-001..003, FR-DEF-013) may be scheduled into F
 | FR-AUD-01.6 Real Binary Analysis Tests | PLANNED |
 | FR-AUD-01.7 Reproduction Report & Review | PLANNED |
 
-Build evidence: [CI run 51649727360](https://github.com/hadSHOT/AV-Ghidra-SLEIGH-Fujitsu-FR60/actions/runs/51649727360), commit `e52f38e`. Ghidra 12.2/JDK 25 and 12.0, 12.0.4/JDK 21 passed explicit FR60 and FR81 SLEIGH compilation, extension packaging, byte-for-byte SLA verification and artifact upload. Three artifacts are available. This is build evidence, not instruction correctness evidence.
+Build evidence: [CI run 51649727360](https://github.com/hadSHOT/AV-Ghidra-SLEIGH-Fujitsu-FR60/actions/runs/51649727360), commit `e52f38e`. Ghidra 12.2/JDK 25 and 12.0, 12.0.4/JDK 21 passed explicit FR60 and FR81 SLEIGH compilation, extension packaging, byte-for-byte SLA verification and artifact upload. Historical run produced three artifacts. At 19944dc all four matrix builds passed, including 12.1.4/JDK 21 (run 51784212132). This is build evidence, not instruction correctness evidence.
 
-Release policy: branch pushes, PRs and manual builds produce artifacts only. Version tags matching `ghidra-rare-vMAJOR.MINOR.PATCH` (optionally `-alpha.N`, `-beta.N`, `-rc.N`) trigger the local release workflow, which requires ancestry on ghidra-rare and successful builds. Publication is not yet exercised; semantic test gates must be added before stable release. No scheduled publication.
+Release policy: branch pushes, PRs and manual builds produce artifacts only. Version tags matching `ghidra-rare-vMAJOR.MINOR.PATCH` (optionally `-alpha.N`, `-beta.N`, `-rc.N`) trigger the local release workflow, which requires ancestry on ghidra-rare and successful builds plus the reusable decode gate. Publication is not yet exercised; semantic test gates must be added before stable release. No scheduled publication.
 
 ### FR-AUD-01.4R: Decode Regression Hardening
 
@@ -60,13 +60,13 @@ External review of commit 11dea67 (25 December 2026) confirmed reproduction but 
 |---|---|---|
 | 01.4R.1 | Review register | COMPLETED |
 | 01.4R.2 | Baseline policy | COMPLETED |
-| 01.4R.3 | Golden FR81/FR60 decode baseline | PLANNED |
-| 01.4R.4 | Strict per-slot comparison | PLANNED |
-| 01.4R.5 | Mutation and negative tests | PLANNED |
-| 01.4R.6 | Coverage and FLDM unit tests | PLANNED |
-| 01.4R.7 | PR, default branch and release gates | PLANNED |
-| 01.4R.8 | Ghidra 12.1.4 compatibility build | PLANNED |
-| 01.4R.9 | Documentation alignment | PLANNED |
+| 01.4R.3 | Golden FR81/FR60 decode baseline | COMPLETED |
+| 01.4R.4 | Strict per-slot comparison | COMPLETED |
+| 01.4R.5 | Mutation and negative tests | COMPLETED |
+| 01.4R.6 | Coverage and FLDM unit tests | COMPLETED |
+| 01.4R.7 | PR, default branch and release gates | IMPLEMENTED / VERIFICATION PENDING |
+| 01.4R.8 | Ghidra 12.1.4 compatibility build | COMPLETED |
+| 01.4R.9 | Documentation alignment | IMPLEMENTED / REVIEW PENDING |
 | 01.4R.10 | Final CI and review | PLANNED |
 
 Exit criteria: both High review findings closed with evidence; medium and low findings resolved or explicitly accepted; no semantic fixes in this stage. See docs/REVIEW.md and docs/BASELINE_POLICY.md.
