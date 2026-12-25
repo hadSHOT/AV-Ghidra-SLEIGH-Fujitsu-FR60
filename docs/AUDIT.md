@@ -695,3 +695,15 @@ Full-tree constructor coverage reproduced numerically (FR81 401/408 with additio
 ## Emulator reproduction disposition
 
 FR-AUD-01.5 reproduced nine shared-core cases on each language in Ghidra 12.2. Expectation and semantic-only ADD mutations were rejected, and original SLA restoration was verified. See VALIDATION.md for CI evidence. This does not resolve any outstanding semantic defect or establish comprehensive FR81-specific validation. FR-AUD-01.6 begins with the upstream FR30 ELF sample pipeline; automatic ELF language selection remains FR60.
+
+## FR-AUD-01.6R — Version-dependent compatibility findings
+
+Evidence: real binary matrix run 51826162627; four extracted artifacts independently compared locally. Identical sample manifests and all 24 executable images verified. Ghidra 12.1.4 is the comparison baseline, not an architectural oracle. Lightweight run 51839564965 passed 15 tests including multiline failure parsing.
+
+| ID | Status | Observation | Next investigation |
+|---|---|---|---|
+| FR-COMPAT-001 | REPRODUCED | 12.0 and 12.0.4 each fail 10 Lua functions with Overlapping input varnodes; 12.1.4 has no failures | ABI, register pairs, DWARF and decompiler isolation |
+| FR-COMPAT-002 | REPRODUCED | Instruction overlap messages occur in all four versions: 376, 376, 378, 383 respectively; 12.2 has 185 Bad instruction count exceeded failures | Delay-slot control flow and minimal reproducer; causality not established |
+| FR-COMPAT-003 | REPRODUCED | 12.2 removes 205 instruction addresses and adds 15 relative to 12.1.4; no common-address byte/text differences. Older versions match the reference listing | Identify changed code regions and analysis decisions |
+
+These are compatibility observations, not confirmed SLEIGH defects. In particular overlap messages are not unique to 12.2 and can occur in successful decompilation. No relationship to FR-DEF-014 is established. The local comparison reproduced the algorithm independently; execution of the exact repository script in the differential CI job remains pending. Strict real-binary gates remain unchanged.
