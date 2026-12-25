@@ -44,8 +44,8 @@ Confirmed Critical defects (FR-DEF-001..003, FR-DEF-013) may be scheduled into F
 | FR-AUD-01.3 Extension Build & SLEIGH Compilation | COMPLETED |
 | FR-AUD-01.4 Instruction Decode & Coverage Tests | COMPLETED |
 | FR-AUD-01.4R Decode Regression Hardening | COMPLETED WITH DEFERRED VERIFICATION |
-| FR-AUD-01.5 P-code Emulator Tests | IN PROGRESS |
-| FR-AUD-01.6 Real Binary Analysis Tests | PLANNED |
+| FR-AUD-01.5 P-code Emulator Tests | COMPLETED |
+| FR-AUD-01.6 Real Binary Analysis Tests | IN PROGRESS |
 | FR-AUD-01.7 Reproduction Report & Review | PLANNED |
 
 Build evidence: [CI run 51649727360](https://github.com/hadSHOT/AV-Ghidra-SLEIGH-Fujitsu-FR60/actions/runs/51649727360), commit `e52f38e`. Ghidra 12.2/JDK 25 and 12.0, 12.0.4/JDK 21 passed explicit FR60 and FR81 SLEIGH compilation, extension packaging, byte-for-byte SLA verification and artifact upload. Historical run produced three artifacts. At 19944dc all four matrix builds passed, including 12.1.4/JDK 21 (run 51784212132). This is build evidence, not instruction correctness evidence.
@@ -176,6 +176,20 @@ Exit criteria disposition: FR-REV-001 resolved; FR-REV-002 implemented with oper
 | 01.5.3 | Strict result validation | VERIFIED |
 | 01.5.4 | FR81 nine cases | VERIFIED |
 | 01.5.5 | FR60 nine cases | VERIFIED |
-| 01.5.6 | Negative control and semantic source mutation | CONTROL VERIFIED / MUTATION CI PENDING |
-| 01.5.7 | Reusable gate and artifact optimization | GATE VERIFIED / OPTIMIZATION CI PENDING |
-| 01.5.8 | Validation report | DRAFT / FINAL CI PENDING |
+| 01.5.6 | Negative control and semantic source mutation | VERIFIED |
+| 01.5.7 | Reusable gate and artifact optimization | VERIFIED |
+| 01.5.8 | Validation report | COMPLETED |
+
+### FR-AUD-01.6: Real Binary Analysis Tests
+
+| Step | Scope | Status |
+|---|---|---|
+| 01.6.1 | Audit upstream sample and analysis pipeline | IN PROGRESS |
+| 01.6.2 | Reproduce pinned GCC/newlib toolchain and sample provenance | PLANNED |
+| 01.6.3 | Build six Lua/zlib ELF samples | PLANNED |
+| 01.6.4 | Ghidra ELF import, analysis and decompilation | PLANNED |
+| 01.6.5 | Strict address-level GNU comparison and result validation | PLANNED |
+| 01.6.6 | CI integration and evidence | PLANNED |
+| 01.6.7 | Reproduction report and limitations | PLANNED |
+
+The upstream ELF loader selects FR60 for machine 84. These samples do not establish FR81-specific or FR81S firmware compatibility. Preserve upstream reproduction separately from any later FR81 raw-import experiment.
