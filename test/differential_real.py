@@ -34,6 +34,24 @@ def manifest(path):
         raise ValueError("unexpected manifest files")
     return rows
 
+
+def failure_details(text):
+    headers = list(re.finditer(r"^==== (.+?) @ ([0-9a-fA-F]+)  \(", text, re.M))
+    result = []
+    for i, header in enumerate(headers):
+        body = text[header.end():headers[i+1].start() if i+1 < len(headers) else len(text)]
+        marker = re.search(r"^DECOMPILE FAILED: (.*)", body, re.M)
+        if not marker:
+            continue
+        message = marker.group(1)
+        category = ("overlapping_input_varnodes" if "Overlapping input varnodes" in message
+                    else "bad_instruction_count" if "Bad instruction count exceeded" in message
+                    else "timeout" if "timeout" in message.lower() else "other")
+        pairs = re.findall(r"Instruction at \(ram,0x([0-9a-fA-F]+)\) overlaps instruction at \(ram,0x([0-9a-fA-F]+)\)", body)
+        result.append(dict(function=header.group(1), address=header.group(2),
+                           category=category, message=message, overlaps=pairs))
+    return result
+
 def compare(root):
     base = root / "12.1.4"
     expected = manifest(base / "sample-sha256.txt")
@@ -56,9 +74,12 @@ def compare(root):
             if not m:
                 raise ValueError(f"missing decompilation summary: {p}")
             ok, failed, timeout = map(int, m.groups())
-            errors = re.findall(r"DECOMPILE FAILED:[^\n]*", suffix(p, ".c").read_text())
+            errors = failure_details(suffix(p, ".c").read_text())
             if len(errors) != failed + timeout:
                 raise ValueError(f"failure accounting mismatch: {p}")
+            count = re.search(r"^instructions: (\d+)", summary, re.M)
+            if not count or int(count.group(1)) != len(new):
+                raise ValueError(f"instruction accounting mismatch: {p}")
             samples[name] = dict(ok=ok, failed=failed, timeout=timeout,
                 errors=errors, instructions=len(new),
                 removed={f"{a:08x}": old[a] for a in sorted(old.keys()-new.keys())},
