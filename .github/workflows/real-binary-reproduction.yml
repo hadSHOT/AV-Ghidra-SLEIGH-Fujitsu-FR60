@@ -110,3 +110,25 @@ jobs:
           name: real-binary-reproduction-${{ matrix.ghidra }}
           path: real-results/
           if-no-files-found: warn
+  differential:
+    needs: [samples, real]
+    if: ${{ always() && needs.samples.result == 'success' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: real-binary-reproduction-*
+          path: evidence
+      - name: Compare evidence
+        run: |
+          mkdir -p versions
+          for v in 12.0 12.0.4 12.1.4 12.2; do
+            mv "evidence/real-binary-reproduction-$v" "versions/$v"
+          done
+          python3 test/differential_real.py versions differential.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: real-differential-report
+          path: differential.json
+          if-no-files-found: error
