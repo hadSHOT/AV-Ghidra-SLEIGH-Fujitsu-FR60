@@ -1,4 +1,4 @@
-# Architecture (as of the baseline)
+# Architecture (baseline and current CI)
 
 This describes what exists. No future structure is proposed here.
 
@@ -64,22 +64,21 @@ Generic: the SLEIGH core, ldefs, cspec, DWARF, ELF opinion, tests. Tied to the o
 
 ```mermaid
 flowchart LR
-  src["data, src, ghidra_scripts"] --> g["Gradle: buildExtension from the Ghidra install"]
-  g --> zip["Extension zip"]
-  m["main.yml"] --> g
-  rel["Release workflow"] --> ext["External module-release.yml and tools"]
-  ext --> zip
-  run["test/run-tests.sh"] --> dec["Decode comparison (FR60)"]
-  run --> cov["Constructor reachability (both)"]
-  run --> emu["9 emulator cases (both)"]
-  run -.->|"if REAL_SAMPLES"| real["ELF decompile and compare"]
+  tag["Validated release tag"] --> build["Build matrix: four Ghidra versions"]
+  tag --> decode["Reusable decode gate: 12.2"]
+  pr["PR / default branch / working branch push"] --> decode
+  build --> publish["Publish four ZIPs and SHA256SUMS"]
+  decode --> publish
+  decode --> golden["GNU comparison, golden slots, identity, FLDM, mutations"]
+  local["Upstream test suite"] --> emu["Emulator and real binaries: reproduction pending"]
 ```
 
-Neither workflow runs the tests.
+Build CI compiles and verifies both packaged SLA files. Decode CI runs the regression suite on Ghidra 12.2. Release requires both gates; tagged execution and branch protection remain unverified.
 
 | Test | Checks | Does not check |
 |---|---|---|
-| `compare.py` with `gen_corpus.py`, `DumpSlots.java` | FR60 text and length against GNU fr30 | FR81, semantics |
+| `compare.py` with `gen_corpus.py`, `DumpSlots.java` | Both languages against GNU fr30 where applicable | Independent FR81-specific semantics |
+| `golden_decode.py`, `constructor_coverage.py`, `mutate_decode.sh` | Exact baseline, identity and compiled decode mutations | Architectural correctness, P-code |
 | `CoverageCheck.java` | Constructors can be reached by some encoding | Correctness |
 | `EmuCheck.java`, `emu_tests.py` | 9 integer, shift, load and store cases | Branches, delay slots, stack, carry chains, division, FPU, exceptions |
 | `RealCheck.java` | Import, decode and decompile without errors | Meaning of the output |
