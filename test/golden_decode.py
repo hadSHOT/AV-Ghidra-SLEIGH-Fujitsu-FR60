@@ -2,6 +2,7 @@
 """Exact output regression gate; fingerprints are not an ISA oracle."""
 import argparse
 import hashlib
+import gzip
 import json
 from pathlib import Path
 
@@ -36,7 +37,7 @@ def run(directory, manifest, reference=None):
         data = (directory / (name+".txt")).read_bytes()
         entry = {"expected":sha, "actual":digest(data), "matched":compare(data,count,sha)}
         if reference is not None:
-            old = (reference / (name+".txt")).read_bytes()
+            old = gzip.decompress((reference / (name+".txt.gz")).read_bytes())
             if not compare(old,count,sha):
                 raise ValueError(f"unapproved reference: {name}")
             raw = (directory / (corpus+".bin")).read_bytes()
@@ -56,7 +57,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("directory",type=Path)
     p.add_argument("--manifest",type=Path,default=Path(__file__).with_name("golden_decode_manifest.json"))
-    p.add_argument("--reference",type=Path)
+    p.add_argument("--reference",type=Path,default=Path(__file__).with_name("baseline"))
     a=p.parse_args()
     return int(not run(a.directory,json.loads(a.manifest.read_text()),a.reference))
 
