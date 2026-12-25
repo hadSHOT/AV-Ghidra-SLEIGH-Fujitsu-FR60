@@ -27,8 +27,8 @@ Finding IDs `FR-AUD-001` (three digits) are questions; roadmap stages `FR-AUD-01
 | CMP-013 | uITRON syscall resolver and table | [`ghidra_scripts/ResolveUTronSyscallsScript.java`](../ghidra_scripts/ResolveUTronSyscallsScript.java) | FR60; table: data/fr60_utron_syscall_numbers |
 | CMP-014 | Internal mask ROM loader script | [`ghidra_scripts/LoadInternalMaskRomScript.java`](../ghidra_scripts/LoadInternalMaskRomScript.java) | PlayStation |
 | CMP-015 | Decode, coverage, emulator and binary tests | [`test/`](../test/) | FR60; partial FR81 |
-| CMP-016 | Gradle build | [`build.gradle`](../build.gradle) | Generic |
-| CMP-017 | Upstream build workflow | [`.github/workflows/main.yml`](../.github/workflows/main.yml) | Generic; Ghidra 12.0, 12.0.4 |
+| CMP-016 | Gradle build | [`build.gradle`](../build.gradle) | Local tag-only build and decode gates |
+| CMP-017 | Upstream build workflow | [`.github/workflows/main.yml`](../.github/workflows/main.yml) | Four-version build matrix: 12.0, 12.0.4, 12.1.4, 12.2 |
 | CMP-018 | Release workflow | [`.github/workflows/ghidra-rare-release.yml`](../.github/workflows/ghidra-rare-release.yml) | Generic |
 | CMP-019 | Extension metadata | [`extension.properties`](../extension.properties) | Shared |
 | CMP-020 | Help pages (skeleton) | [`src/main/help/`](../src/main/help/) | Template |
@@ -114,7 +114,7 @@ FR-DEF-001..006 and 019..021 concern FR81 only.
 | [FR-AUD-012](#fr-aud-012) | Shared DWARF mapping lacks FR81 registers | Low | FR81 | `NEEDS_INVESTIGATION` |
 | [FR-AUD-013](#fr-aud-013) | LD @R15+,R15 result | Low | FR60, FR81 | `RESOLVED` |
 | [FR-AUD-014](#fr-aud-014) | Exception, interrupt and MPU model | High | FR81 | `OPEN` |
-| [FR-AUD-015](#fr-aud-015) | Release workflow uses a mutable external reference with write permission | Medium | Both | `OPEN` |
+| [FR-AUD-015](#fr-aud-015) | Release workflow uses a mutable external reference with write permission | Medium | Both | `RESOLVED` |
 | [FR-AUD-016](#fr-aud-016) | DVRP opinion entry does not match the language definition | Low | FR60 | `NEEDS_INVESTIGATION` |
 | [FR-AUD-017](#fr-aud-017) | DIV1 derives Z from MDH instead of the trial result | Medium | FR60, FR81 | `NEEDS_INVESTIGATION` |
 
@@ -510,11 +510,11 @@ FR-DEF-001..006 and 019..021 concern FR81 only.
 **Release workflow uses a mutable external reference with write permission**
 
 - Category: CI supply chain
-- Status: `OPEN`; severity: Medium; architecture: Both
+- Status: `RESOLVED`; severity: Medium; architecture: Both
 - Source: [`.github/workflows/ghidra-rare-release.yml`](../.github/workflows/ghidra-rare-release.yml); lines: 8-38
 - Evidence: `aleph-void/Ghidra-Rare/.../module-release.yml@main` with `contents: write`; its tools are checked out unpinned. A weekly schedule with `check_new` can publish a release if scheduled workflows are enabled in the fork.
 - Impact: Unreviewed external changes run in the fork; unexpected releases possible.
-- Next stage: FR-AUD-13 or a separate CI task
+- Resolution: 1c3fd5f replaced the external scheduled workflow with a local tag-only workflow; edfa01d added the mandatory decode gate. Only publication has write permission. Tagged execution remains unverified; third-party action SHA pinning is a separate hardening opportunity.
 
 ### FR-AUD-016
 
