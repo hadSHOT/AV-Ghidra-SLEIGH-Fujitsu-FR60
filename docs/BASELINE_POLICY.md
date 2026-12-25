@@ -4,7 +4,7 @@ A golden baseline records observed behavior, including known defects. It is not 
 
 ## Capture
 
-Record source commit, language ID, Ghidra version, corpus generator and seed, corpus SHA-256, slot size, and per-slot offset, instruction bytes, decoded length and exact disassembly (including rejection). Use FR81 and FR60 First/Fuzz plus FR81 FLDM. Reject missing, duplicate or reordered slots. Keep a reviewable baseline under version control; do not rely solely on expiring CI artifacts.
+Record source commit, language ID, Ghidra version, corpus generator and seed, corpus SHA-256, slot size, and per-slot offset, decoded length and exact disassembly (including rejection). Instruction bytes are reconstructed from the hash-verified corpus at the recorded offset, rather than duplicated in each compressed record. Use FR81 and FR60 First/Fuzz plus FR81 FLDM. Reject missing, duplicate or reordered slots. Keep a reviewable baseline under version control; do not rely solely on expiring CI artifacts.
 
 ## Comparison
 
