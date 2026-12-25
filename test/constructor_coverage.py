@@ -55,7 +55,7 @@ def report(directory, lang):
             count = 0
             for count, record in enumerate(stream, 1):
                 off, length, mnemonic = record.split(maxsplit=2)
-                if int(off, 16) != (count-1)*6 or length != "4" or not mnemonic.startswith("FLDM"):
+                if int(off, 16) != (count-1)*6 or length != "4" or mnemonic.split()[0] != "FLDM":
                     raise ValueError("Invalid FLDM diagnostic decode")
             if count != slots:
                 raise ValueError("Incomplete FLDM diagnostic corpus")
@@ -83,6 +83,11 @@ def report(directory, lang):
                   baseline_matched=(total, reached)==EXPECTED[lang] and
                     total-len(base_missing)==({"fr81":398,"fr60":251}[lang]),
                   not_observed=missing, constructors=rows)
+    expected_missing = {("CC",0)} | {("instruction",i) for i in (1,6,13,47,51,55)}
+    expected_added = {("fldm_fr13",0),("fldm_fr5",0),("fldm_fr3",0)} if lang == "fr81" else set()
+    result["identity_matched"] = ({(r["table"],r["id"]) for r in missing} == expected_missing and
+                                  {(r["table"],r["id"]) for r in added} == expected_added)
+    result["baseline_matched"] = result["baseline_matched"] and result["identity_matched"]
     (directory / f"{lang}-coverage.json").write_text(json.dumps(result, indent=2)+"\n")
     print(json.dumps({k:v for k,v in result.items() if k!="constructors"}, indent=2))
     return result["baseline_matched"]
