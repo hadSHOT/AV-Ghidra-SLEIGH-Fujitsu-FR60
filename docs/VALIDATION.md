@@ -109,3 +109,7 @@ The follow-up semantic mutation harness changes only register ADD's result expre
 ### Final emulator disposition (2026-12-25)
 
 Owner approved closure of FR-AUD-01.5 after commit c8b5201: push decode 51801518004, PR decode 51801523056 and rehearsal 51801523125 all succeeded. Each run reproduced 18 positive cases, two expectation mutations, two semantic ADD mutations and 18 restored positive cases; 72 case executions per run, 216 total, no unexpected failures. Both first-word decode corpora remained identical during semantic mutation; restored SLA hashes matched. All five normal decode corpora were unchanged and 12 utility tests passed per run. Artifact size fell from 20009386 to 10869155 bytes (45.68%). Owner-supplied ZIP decode-reproduction-12.2(6).zip passed CRC verification, contained no tools directory entries, and both semantic-mutation and restored reports matched expected results. FR-AUD-01.5 is complete; known ISA defects and hardware validation remain open.
+
+## FR-AUD-01.6R-CI — Resource optimization
+
+See [CI policy](CI_POLICY.md) for verified runs 51836967149, 51837463949 and 51837464066 and remaining operational checks. Earlier automatic PR/default-branch decode trigger descriptions are historical and superseded by this policy. Strict test expectations remain unchanged.
