@@ -691,3 +691,7 @@ EOF
 ## FR-AUD-01.4 reproduction follow-up
 
 Full-tree constructor coverage reproduced numerically (FR81 401/408 with additional FLDM corpus; FR60 251/258). See VALIDATION.md. The six unobserved immediate constructors have opcode prefixes op7 52, 50, 54, 5A, 58, 5C (hex), each partitioned by the corresponding op8 pair A4/A5, A0/A1, A8/A9, B4/B5, B0/B1, B8/B9. CC RA (cc=0) overlaps explicit BRA and BRA:D. This establishes opcode-prefix overlap, not a formal proof of compiler selection for every context. No defect status is changed; FR-DEF-001 remains confirmed. GNU FR30 is not an independent FR81 oracle.
+
+## Emulator reproduction disposition
+
+FR-AUD-01.5 reproduced nine shared-core cases on each language in Ghidra 12.2. Expectation and semantic-only ADD mutations were rejected, and original SLA restoration was verified. See VALIDATION.md for CI evidence. This does not resolve any outstanding semantic defect or establish comprehensive FR81-specific validation. FR-AUD-01.6 begins with the upstream FR30 ELF sample pipeline; automatic ELF language selection remains FR60.
