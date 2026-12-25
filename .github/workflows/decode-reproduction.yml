@@ -69,6 +69,8 @@ jobs:
         run: bash test/reproduce-decode.sh decode-results
       - name: Verify source mutations are rejected
         run: bash test/mutate_decode.sh decode-results
+      - name: Reproduce P-code emulator cases
+        run: bash test/reproduce-emu.sh decode-results/emulator "$RUNNER_TEMP/fr30/build"
       - name: Upload evidence
         if: always()
         uses: actions/upload-artifact@v4
