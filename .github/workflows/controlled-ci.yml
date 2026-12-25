@@ -1,0 +1,52 @@
+name: Controlled CI
+on:
+  push:
+    branches: ['**']
+    paths: ['.github/ci-request.json']
+  workflow_dispatch:
+    inputs:
+      profile:
+        type: choice
+        options: [light, build, decode, real, full, rehearsal]
+        default: light
+permissions:
+  contents: read
+jobs:
+  request:
+    runs-on: ubuntu-24.04
+    outputs:
+      profile: ${{ steps.profile.outputs.profile }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: profile
+        env:
+          MANUAL: ${{ inputs.profile }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          request = json.load(open('.github/ci-request.json'))
+          profile = os.environ.get('MANUAL') or request['profile']
+          assert profile in ('light','build','decode','real','full','rehearsal')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write('profile=' + profile + '\n')
+          PY
+  light:
+    needs: request
+    if: github.event_name == 'workflow_dispatch'
+    uses: ./.github/workflows/lightweight.yml
+  build:
+    needs: request
+    if: contains(fromJSON('["build","full"]'), needs.request.outputs.profile)
+    uses: ./.github/workflows/main.yml
+  decode:
+    needs: request
+    if: contains(fromJSON('["decode","full"]'), needs.request.outputs.profile)
+    uses: ./.github/workflows/decode-reproduction.yml
+  real:
+    needs: request
+    if: contains(fromJSON('["real","full"]'), needs.request.outputs.profile)
+    uses: ./.github/workflows/real-binary-reproduction.yml
+  rehearsal:
+    needs: request
+    if: needs.request.outputs.profile == 'rehearsal'
+    uses: ./.github/workflows/release-rehearsal.yml
