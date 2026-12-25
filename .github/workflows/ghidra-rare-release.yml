@@ -36,24 +36,14 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           pattern: fr60_Ghidra_*
           path: release
           merge-multiple: true
       - name: Verify release assets
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd release
-          shopt -s nullglob
-          files=(*.zip)
-          [[ ${#files[@]} -eq 4 ]]
-          for version in 12.0 12.0.4 12.1.4 12.2; do
-            matches=(ghidra_"${version}"_*.zip)
-            [[ ${#matches[@]} -eq 1 ]]
-          done
-          sha256sum "${files[@]}" > SHA256SUMS
+        run: bash test/verify-release-assets.sh release
       - name: Publish tagged release
         env:
           GH_TOKEN: ${{ github.token }}
