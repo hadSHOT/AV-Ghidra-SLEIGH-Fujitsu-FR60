@@ -43,7 +43,7 @@ def failure_details(text):
         marker = re.search(r"^DECOMPILE FAILED: (.*)", body, re.M)
         if not marker:
             continue
-        message = marker.group(1)
+        message = body[marker.start():].split("DECOMPILE FAILED:", 1)[1].strip()
         category = ("overlapping_input_varnodes" if "Overlapping input varnodes" in message
                     else "bad_instruction_count" if "Bad instruction count exceeded" in message
                     else "timeout" if "timeout" in message.lower() else "other")
@@ -82,6 +82,7 @@ def compare(root):
                 raise ValueError(f"instruction accounting mismatch: {p}")
             samples[name] = dict(ok=ok, failed=failed, timeout=timeout,
                 errors=errors, instructions=len(new),
+                overlap_messages=re.findall(r"Instruction at \(ram,0x([0-9a-fA-F]+)\) overlaps instruction at \(ram,0x([0-9a-fA-F]+)\)", suffix(p, ".c").read_text()),
                 removed={f"{a:08x}": old[a] for a in sorted(old.keys()-new.keys())},
                 added={f"{a:08x}": new[a] for a in sorted(new.keys()-old.keys())},
                 changed={f"{a:08x}": [old[a],new[a]] for a in sorted(old.keys() & new.keys()) if old[a]!=new[a]})
