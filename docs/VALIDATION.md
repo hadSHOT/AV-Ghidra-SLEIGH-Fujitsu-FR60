@@ -76,3 +76,14 @@ FR81 first exact-match and Ghidra-only counts reproduce the published upstream v
 The legacy comparator's semantic metric means text normalization, not P-code execution. The strict comparator rejects missing or duplicate slots and fails on unexplained differences or baseline count changes. Aggregate counts do not guarantee per-slot regression equivalence. JSONL evidence includes slot bytes and both decoder outputs for non-normalized both-decode differences.
 
 [Evidence artifact](https://github.com/hadSHOT/AV-Ghidra-SLEIGH-Fujitsu-FR60/actions/runs/51662002345/artifacts/17798782432) (21 files; 6075445 bytes). Artifact retention is controlled by GitHub. Constructor reachability, independent FR81 encoding verification and P-code execution remain separate outstanding checks.
+
+## FR-AUD-01.4 — Full constructor reachability
+
+[CI run 51743543896](https://github.com/hadSHOT/AV-Ghidra-SLEIGH-Fujitsu-FR60/actions/runs/51743543896) succeeded at commit `35b69282fdb98e254bf602fc9dc1399e3783c2dd`. Root-only coverage was not comparable to upstream; the full ConstructState tree is now measured using table name and constructor ID. Root hit accounting remains independently checked.
+
+| Language | Total | First/Fuzz union | Additional FLDM | Expanded union |
+|---|---:|---:|---:|---:|
+| FR81 | 408 | 398 | 3 | 401 |
+| FR60 | 258 | 251 | 0 | 251 |
+
+The expanded counts match upstream numerically, not necessarily its exact methodology. The additional FR81 corpus exhausts four first words 07DC–07DF and all 65536 second words, with zero padding in six-byte slots (262144 slots). Original corpus counts are gated separately. All three binary corpora have SHA-256 manifests. The seven remaining unobserved constructors correspond to ADD, ADDN, CMP signed immediate aliases, LSL, LSR, ASR immediate aliases and CC RA (fr60.sinc lines 359, 392, 436, 702, 736, 770, 331). Formal shadowing proof remains outstanding. FLDM reachability does not resolve FR-DEF-001 or establish P-code correctness.
