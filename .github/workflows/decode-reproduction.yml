@@ -68,6 +68,8 @@ jobs:
         env:
           SLOTDIS: ${{ runner.temp }}/fr30/slotdis
         run: bash test/reproduce-decode.sh decode-results
+      - name: Verify source mutations are rejected
+        run: bash test/mutate_decode.sh decode-results
       - name: Upload evidence
         if: always()
         uses: actions/upload-artifact@v4
