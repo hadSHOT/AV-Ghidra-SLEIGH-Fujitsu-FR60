@@ -1,0 +1,72 @@
+name: Real Binary Reproduction
+on:
+  workflow_dispatch:
+  workflow_call:
+  pull_request:
+    branches: [ghidra-rare]
+  push:
+    branches: [ghidra-rare, fr-aud-01-build-reproduction]
+permissions:
+  contents: read
+jobs:
+  real:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v3
+      - uses: antoniovazquezblanco/setup-ghidra@v2.1.1
+        with:
+          auth_token: ${{ secrets.GITHUB_TOKEN }}
+          version: '12.2'
+      - name: Test validation utilities
+        run: python3 -m unittest discover -s test -p 'test_*.py' -v
+      - name: Install build dependencies
+        run: sudo apt-get update && sudo apt-get install -y build-essential bison flex texinfo zlib1g-dev libgmp-dev libmpfr-dev libmpc-dev
+      - name: Build and install extension
+        shell: bash
+        run: |
+          set -euo pipefail
+          for lang in fr60 fr81; do
+            bash "$GHIDRA_INSTALL_DIR/support/sleigh" "data/languages/$lang.slaspec"
+          done
+          gradle buildExtension -PGHIDRA_INSTALL_DIR="$GHIDRA_INSTALL_DIR"
+          archives=(dist/*.zip)
+          [[ ${#archives[@]} -eq 1 ]]
+          unzip -o "${archives[0]}" -d "$GHIDRA_INSTALL_DIR/Ghidra/Extensions"
+      - name: Cache source archives
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/cross-work/downloads
+          key: fr30-sources-${{ hashFiles('test/build-toolchain.sh') }}
+      - name: Build cross toolchain
+        run: JOBS=2 bash test/build-toolchain.sh "$RUNNER_TEMP/cross-work" "$RUNNER_TEMP/cross" 
+      - name: Build samples and record provenance
+        run: |
+          set -euo pipefail
+          export PATH="$RUNNER_TEMP/cross/bin:$PATH"
+          mkdir -p real-results
+          cp "$RUNNER_TEMP/cross-work/source-sha256.txt" real-results/
+          fr30-elf-gcc -v > real-results/gcc-version.txt 2>&1
+          bash test/fetch-real-samples.sh "$RUNNER_TEMP/samples" 2>&1 | tee real-results/sample-build.log
+          (cd "$RUNNER_TEMP/samples" && sha256sum *.elf *.o) > real-results/sample-sha256.txt
+          cp "$RUNNER_TEMP/samples/"*.elf "$RUNNER_TEMP/samples/"*.o real-results/
+      - name: Build reference decoder
+        env:
+          BINUTILS_SHA256: c50c0e7f9cb188980e2cc97e4537626b1672441815587f1eab69d2a1bfbef5d2
+        run: JOBS=2 bash test/build-fr30-oracle.sh "$RUNNER_TEMP/cross-work/downloads/binutils-2.45.tar.xz" "$RUNNER_TEMP/fr30"
+      - name: Analyze and validate real binaries
+        env:
+          SLOTDIS: ${{ runner.temp }}/fr30/slotdis
+        run: bash test/real-binaries.sh "$RUNNER_TEMP/samples" real-results/analysis
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-binary-reproduction-12.2
+          path: real-results/
+          if-no-files-found: warn
