@@ -16,4 +16,5 @@ for corpus in first fuzz; do
         cat "$W/$lang-$corpus.json"
     done
 done
+python3 "$HERE/constructor_coverage.py" "$W" || status=1
 exit "$status"
