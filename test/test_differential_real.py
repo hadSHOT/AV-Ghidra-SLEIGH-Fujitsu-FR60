@@ -10,7 +10,8 @@ class DifferentialRealTests(unittest.TestCase):
 DECOMPILE FAILED: Low-level Error: Bad instruction count exceeded:
     Instruction at (ram,0x00001004) overlaps instruction at (ram,0x00001002)
 ==== bar @ 00002000  (void bar())
-DECOMPILE FAILED: Low-level Error: Overlapping input varnodes
+DECOMPILE FAILED: 
+Low-level Error: Overlapping input varnodes
 ==== good @ 00003000  (void good())
 void good() {}
 """
