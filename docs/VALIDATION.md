@@ -113,3 +113,5 @@ Owner approved closure of FR-AUD-01.5 after commit c8b5201: push decode 51801518
 ## FR-AUD-01.6R-CI — Resource optimization
 
 See [CI policy](CI_POLICY.md) for verified runs 51836967149, 51837463949 and 51837464066 and remaining operational checks. Earlier automatic PR/default-branch decode trigger descriptions are historical and superseded by this policy. Strict test expectations remain unchanged.
+
+FR-AUD-01.6R-CI disposition: **COMPLETED WITH DEFERRED VERIFICATION**. At `186711ef30ac96495c988375622e40e4987032e2`, Lightweight Checks [51838427542](https://github.com/hadSHOT/AV-Ghidra-SLEIGH-Fujitsu-FR60/actions/runs/51838427542) and Controlled CI [51838427597](https://github.com/hadSHOT/AV-Ghidra-SLEIGH-Fujitsu-FR60/actions/runs/51838427597) succeeded, including request and result jobs; five jobs intentionally skipped. Heavy profiles, cache cold/warm runs, cancellation and manual dispatch remain deferred operational checks. Full CI on current HEAD remains required before merge. Resume FR-AUD-01.6R.5.
