@@ -18,8 +18,49 @@ jobs:
         with:
           path: ${{ runner.temp }}/cross-work/downloads
           key: fr30-sources-${{ hashFiles('test/build-toolchain.sh') }}
-      - name: Build cross toolchain
-        run: JOBS=2 bash test/build-toolchain.sh "$RUNNER_TEMP/cross-work" "$RUNNER_TEMP/cross" 
+      - name: Restore installed cross toolchain
+        id: cross-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ${{ runner.temp }}/cross
+            ${{ runner.temp }}/cross-work/source-sha256.txt
+            ${{ runner.temp }}/cross-work/install-sha256.txt
+            ${{ runner.temp }}/cross-work/downloads/binutils-2.45.tar.xz
+          key: fr30-install-v1-ubuntu24-${{ runner.arch }}-${{ hashFiles('test/build-toolchain.sh') }}
+      - name: Verify or build cross toolchain
+        id: cross-build
+        run: |
+          set -euo pipefail
+          W="$RUNNER_TEMP/cross-work"
+          P="$RUNNER_TEMP/cross"
+          verify() {
+            test -s "$W/install-sha256.txt" &&
+            (cd "$P" && sha256sum -c "$W/install-sha256.txt" >/dev/null) &&
+            printf '%s  %s\n' c50c0e7f9cb188980e2cc97e4537626b1672441815587f1eab69d2a1bfbef5d2 "$W/downloads/binutils-2.45.tar.xz" | sha256sum -c - &&
+            test -s "$W/source-sha256.txt" &&
+            test "$("$P/bin/fr30-elf-gcc" -dumpmachine)" = fr30-elf &&
+            test "$("$P/bin/fr30-elf-gcc" -dumpfullversion)" = 14.3.0 &&
+            printf 'int main(void){return 0;}\n' | "$P/bin/fr30-elf-gcc" -x c - -c -o "$RUNNER_TEMP/cross-smoke.o"
+          }
+          if verify; then
+            echo "Verified installed toolchain cache"
+          else
+            rm -rf "$P"
+            JOBS=2 bash test/build-toolchain.sh "$W" "$P"
+            (cd "$P" && find . -type f -print0 | sort -z | xargs -0 sha256sum) > "$W/install-sha256.txt"
+            verify
+          fi
+      - name: Save verified cross toolchain
+        if: steps.cross-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ${{ runner.temp }}/cross
+            ${{ runner.temp }}/cross-work/source-sha256.txt
+            ${{ runner.temp }}/cross-work/install-sha256.txt
+            ${{ runner.temp }}/cross-work/downloads/binutils-2.45.tar.xz
+          key: ${{ steps.cross-cache.outputs.cache-primary-key }}
       - name: Build samples and record provenance
         run: |
           set -euo pipefail
