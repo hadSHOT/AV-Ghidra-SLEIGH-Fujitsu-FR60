@@ -30,3 +30,5 @@ FR-AUD-00 made no executable code, language definition, test or CI change.
 - External review register and controlled baseline update policy. No production instruction semantics changed.
 
 - Completed decode regression hardening with owner-approved deferred operational verification; PR and read-only release rehearsal passed, including controlled failed-step blocking. Resumed FR-AUD-01.5. No production semantics changed.
+
+- Reproduced nine shared-core emulator cases for each language and verified strict negative controls in push, PR and rehearsal CI at 4c0e00c. Added semantic-only ADD mutation and SLA restoration checks, and moved toolchain symlinks outside evidence. Follow-up CI pending.
