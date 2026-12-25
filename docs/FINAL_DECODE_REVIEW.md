@@ -21,3 +21,9 @@ Default-branch push and actual tagged publication cannot be claimed verified bef
 Cross-checked roadmap, changelog, architecture, baseline policy, review register and current workflow definitions. Corrected stale roadmap status and clarified that instruction bytes are reconstructed from the verified corpus. Documentation alignment is complete for this scope; independent full review remains outstanding.
 
 The release rehearsal calls the actual reusable build and decode workflows with read-only permissions. It shares the release asset verification script with publication, tests missing, substituted and extra ZIPs, and checks that a skipped prerequisite blocks a dependent job. This is not a failed-prerequisite execution test. Actual tagged publication and default-branch push remain deferred. Branch protection cannot be inspected or configured through the available GitHub actions interface; manual repository settings verification is required. No release or tag created.
+
+## CI evidence at 875d86f
+
+Push build 51790393902 and decode 51790393897 passed. PR #2 build 51790400709 and decode 51790399456 passed. Release Rehearsal 51790399663 passed all four builds, reusable decode, shared asset verification and three negative asset checks. The skipped prerequisite and dependent job were both skipped as expected. All three decode runs passed nine unit tests, five unchanged golden corpora, both constructor identities and four source mutations (6/1/576/768 slots). Gradle cache HTTP 400 and initial GNU archive cache miss were non-blocking.
+
+Follow-up 76eb127 adds a deliberately failing step with continue-on-error, asserts its failure outcome and verifies an explicit false gate output blocks a dependent job. This is a controlled failure simulation, not proof of an unhandled failed job in the production release workflow. CI pending. Actual default-branch push, tagged release and branch protection remain unverified.
