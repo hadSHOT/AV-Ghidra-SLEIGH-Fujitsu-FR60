@@ -16,8 +16,9 @@ for corpus in first fuzz; do
         cat "$W/$lang-$corpus.json"
     done
 done
-python3 "$HERE/constructor_coverage.py" "$W" || status=1
 # Diagnostic corpus is deliberately separate from the upstream baseline.
 python3 "$HERE/gen_fldm_corpus.py" "$W/fldm.bin"
 bash "$HERE/ghidra-slots.sh" "fr81:BE:16:default" "$W/fldm.bin" 6 "$W/fr81-fldm.txt"
+(cd "$W" && sha256sum fldm.bin >> corpus.sha256)
+python3 "$HERE/constructor_coverage.py" "$W" || status=1
 exit "$status"
