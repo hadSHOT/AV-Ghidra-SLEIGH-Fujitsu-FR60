@@ -55,3 +55,35 @@ jobs:
           GATE: ${{ needs.negative-gate.result }}
           BLOCKED: ${{ needs.blocked.result }}
         run: test "$GATE" = skipped && test "$BLOCKED" = skipped
+  failure-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deliberately fail a gate step
+        id: failure
+        continue-on-error: true
+        run: exit 1
+      - name: Assert actual step failure
+        env:
+          OUTCOME: ${{ steps.failure.outcome }}
+        run: test "$OUTCOME" = failure
+      - name: Expose failed gate as output
+        id: result
+        run: echo "passed=false" >> "$GITHUB_OUTPUT"
+    outputs:
+      passed: ${{ steps.result.outputs.passed }}
+  failure-blocked:
+    needs: [build, failure-gate]
+    if: ${{ needs.failure-gate.outputs.passed == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: exit 1
+  assert-failure-blocked:
+    needs: [failure-gate, failure-blocked]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GATE: ${{ needs.failure-gate.result }}
+          PASSED: ${{ needs.failure-gate.outputs.passed }}
+          BLOCKED: ${{ needs.failure-blocked.result }}
+        run: test "$GATE" = success && test "$PASSED" = false && test "$BLOCKED" = skipped
