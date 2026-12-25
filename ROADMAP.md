@@ -66,8 +66,8 @@ External review of commit 11dea67 (25 December 2026) confirmed reproduction but 
 | 01.4R.6 | Coverage and FLDM unit tests | COMPLETED |
 | 01.4R.7 | PR, default branch and release gates | IMPLEMENTED / VERIFICATION PENDING |
 | 01.4R.8 | Ghidra 12.1.4 compatibility build | COMPLETED |
-| 01.4R.9 | Documentation alignment | IMPLEMENTED / REVIEW PENDING |
-| 01.4R.10 | Final CI and review | PLANNED |
+| 01.4R.9 | Documentation alignment | COMPLETED |
+| 01.4R.10 | Final CI and review | IN PROGRESS |
 
 Exit criteria: both High review findings closed with evidence; medium and low findings resolved or explicitly accepted; no semantic fixes in this stage. See docs/REVIEW.md and docs/BASELINE_POLICY.md.
 
