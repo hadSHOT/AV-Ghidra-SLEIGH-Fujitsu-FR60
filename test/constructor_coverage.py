@@ -3,6 +3,7 @@
 import argparse
 import csv
 import json
+import struct
 from pathlib import Path
 
 EXPECTED = {"fr81": (408, 401), "fr60": (258, 251)}
@@ -29,6 +30,20 @@ def load(path, slots, full=False):
         raise ValueError(f"{path}: empty registry")
     return rows
 
+def validate_fldm_binary(data, masks=65536):
+    if len(data) != 4*masks*6:
+        raise ValueError("Invalid FLDM binary size")
+    for i, (opcode, mask, padding) in enumerate(struct.iter_unpack(">HHH", data)):
+        if (opcode, mask, padding) != (0x07dc+i//masks, i%masks, 0):
+            raise ValueError(f"Invalid FLDM binary slot {i}")
+
+def identity_matches(lang, missing, added):
+    expected_missing = {("CC",0)} | {("instruction",i) for i in (1,6,13,47,51,55)}
+    expected_added = {("fldm_fr13",0),("fldm_fr5",0),("fldm_fr3",0)} if lang == "fr81" else set()
+    return (len(missing)==len(expected_missing) and len(added)==len(expected_added) and
+            {(r["table"],r["id"]) for r in missing} == expected_missing and
+            {(r["table"],r["id"]) for r in added} == expected_added)
+
 def report(directory, lang):
     registries = {}
     for corpus, slots in (("first", 196608), ("fuzz", 100000)):
@@ -51,6 +66,7 @@ def report(directory, lang):
     if lang == "fr81":
         stem = directory / "fr81-fldm"
         slots = 262144
+        validate_fldm_binary((directory / "fldm.bin").read_bytes())
         with stem.with_suffix(".txt").open() as stream:
             count = 0
             for count, record in enumerate(stream, 1):
@@ -83,10 +99,7 @@ def report(directory, lang):
                   baseline_matched=(total, reached)==EXPECTED[lang] and
                     total-len(base_missing)==({"fr81":398,"fr60":251}[lang]),
                   not_observed=missing, constructors=rows)
-    expected_missing = {("CC",0)} | {("instruction",i) for i in (1,6,13,47,51,55)}
-    expected_added = {("fldm_fr13",0),("fldm_fr5",0),("fldm_fr3",0)} if lang == "fr81" else set()
-    result["identity_matched"] = ({(r["table"],r["id"]) for r in missing} == expected_missing and
-                                  {(r["table"],r["id"]) for r in added} == expected_added)
+    result["identity_matched"] = identity_matches(lang, missing, added)
     result["baseline_matched"] = result["baseline_matched"] and result["identity_matched"]
     (directory / f"{lang}-coverage.json").write_text(json.dumps(result, indent=2)+"\n")
     print(json.dumps({k:v for k,v in result.items() if k!="constructors"}, indent=2))
