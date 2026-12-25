@@ -2,6 +2,7 @@ import contextlib
 import io
 import json
 import tempfile
+import struct
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -12,6 +13,29 @@ class CoverageTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.directory = Path(self.temp.name)
+
+    def test_fldm_binary(self):
+        data = b"".join(struct.pack(">HHH", op, mask, 0)
+                        for op in range(0x07dc,0x07e0) for mask in range(4))
+        coverage.validate_fldm_binary(data, masks=4)
+        for offset in (0, 2, 4, 6):
+            bad = bytearray(data)
+            bad[offset+1] ^= 1
+            with self.subTest(offset=offset), self.assertRaises(ValueError):
+                coverage.validate_fldm_binary(bad, masks=4)
+        for bad in (data[:-6], data[6:12]+data[:6]+data[12:], data+data[:6]):
+            with self.assertRaises(ValueError):
+                coverage.validate_fldm_binary(bad, masks=4)
+
+    def test_constructor_identity(self):
+        missing = [dict(table="CC",id=0)] + [dict(table="instruction",id=i) for i in (1,6,13,47,51,55)]
+        added = [dict(table=t,id=0) for t in ("fldm_fr13","fldm_fr5","fldm_fr3")]
+        self.assertTrue(coverage.identity_matches("fr81",missing,added))
+        self.assertTrue(coverage.identity_matches("fr60",missing,[]))
+        self.assertFalse(coverage.identity_matches("fr81",missing[:-1]+[dict(table="instruction",id=56)],added))
+        self.assertFalse(coverage.identity_matches("fr81",missing,added[:-1]+[dict(table="fldm_fr4",id=0)]))
+        self.assertFalse(coverage.identity_matches("fr81",missing+[missing[0]],added))
+        self.assertFalse(coverage.identity_matches("fr60",missing,added))
 
     def test_registry_validation(self):
         p = self.directory / "registry.tsv"
