@@ -117,6 +117,77 @@
         4096,
         4106
       ]
+    },
+    {
+      "id": "DS-002B",
+      "hex": "d890b710",
+      "initial": {
+        "RP": 12288,
+        "R0": 0
+      },
+      "expected": {
+        "PC": 4386,
+        "RP": 4100,
+        "R0": 4100
+      },
+      "base": 4096,
+      "languages": [
+        "fr60",
+        "fr81"
+      ],
+      "reference": "CM71-00105-1E 6.5.2"
+    },
+    {
+      "id": "DS-004B",
+      "hex": "9f20b318",
+      "initial": {
+        "RP": 8192,
+        "R8": 12288
+      },
+      "expected": {
+        "PC": 8192,
+        "RP": 12288
+      },
+      "base": 4096,
+      "languages": [
+        "fr60",
+        "fr81"
+      ],
+      "reference": "CM71-00105-1E 6.5.2"
+    },
+    {
+      "id": "DS-006A",
+      "hex": "f40383fe",
+      "initial": {
+        "C": 1
+      },
+      "expected": {
+        "PC": 4104,
+        "C": 0
+      },
+      "base": 4096,
+      "languages": [
+        "fr60",
+        "fr81"
+      ],
+      "reference": "CM71-00105-1E 6.5.2"
+    },
+    {
+      "id": "DS-006B",
+      "hex": "f4039301",
+      "initial": {
+        "C": 0
+      },
+      "expected": {
+        "PC": 4100,
+        "C": 1
+      },
+      "base": 4096,
+      "languages": [
+        "fr60",
+        "fr81"
+      ],
+      "reference": "CM71-00105-1E 6.5.2"
     }
   ]
 }
