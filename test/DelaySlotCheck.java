@@ -1,10 +1,13 @@
 // Diagnostic evidence for one imported, padded delay-slot fixture.
-// Args: output.tsv entry-address [additional-entry-address ...]
+// Single: output.tsv entry-address [additional-entry-address ...]
+// Batch: batch jobs.tsv evidence-directory language (one imported program per job)
 // Run without auto-analysis; entry order is significant.
 //@category Testing
 
 import java.io.PrintStream;
 import java.util.Arrays;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import ghidra.app.script.GhidraScript;
 import ghidra.program.model.address.Address;
 import ghidra.program.model.block.BasicBlockModel;
@@ -23,15 +26,60 @@ public class DelaySlotCheck extends GhidraScript {
     @Override
     protected void run() throws Exception {
         String[] args = getScriptArgs();
+        if (args.length == 4 && args[0].equals("batch")) {
+            runBatch(Path.of(args[1]), Path.of(args[2]), args[3]);
+            return;
+        }
         if (args.length < 2) {
             throw new IllegalArgumentException("Expected output and at least one entry address");
         }
-        try (PrintStream out = new PrintStream(args[0])) {
+        writeEvidence(Path.of(args[0]), Arrays.copyOfRange(args, 1, args.length));
+    }
+
+    private void runBatch(Path jobs, Path evidence, String language) throws Exception {
+        String name = currentProgram.getName();
+        if (!name.matches("DS-[A-Za-z0-9-]+\\.bin") ||
+                !currentProgram.getLanguageID().toString().equals(language + ":BE:16:default")) {
+            throw new IllegalArgumentException("Unexpected batch program or language: " + name);
+        }
+        String[] entries = null;
+        for (String line : Files.readAllLines(jobs)) {
+            String[] fields = line.split("\\t", -1);
+            if (fields.length != 2 || fields[1].isBlank()) {
+                throw new IllegalArgumentException("Malformed batch job: " + line);
+            }
+            if (fields[0].equals(name)) {
+                if (entries != null) {
+                    throw new IllegalArgumentException("Duplicate batch job: " + name);
+                }
+                entries = fields[1].split(" ");
+            }
+        }
+        if (entries == null) {
+            throw new IllegalArgumentException("Missing batch job: " + name);
+        }
+        Path target = evidence.resolve(name.substring(0, name.length() - 4) + "." + language + ".tsv");
+        if (Files.exists(target)) {
+            throw new IllegalStateException("Duplicate evidence: " + target);
+        }
+        // Publish only completed TSVs; a failed script must not leave a valid-looking result.
+        Path temporary = Files.createTempFile(evidence, ".delay-slot-", ".tmp");
+        try {
+            writeEvidence(temporary, entries);
+            Files.move(temporary, target);
+        }
+        finally {
+            Files.deleteIfExists(temporary);
+        }
+    }
+
+    private void writeEvidence(Path output, String[] entries) throws Exception {
+        try (PrintStream out = new PrintStream(output.toFile())) {
             out.printf("LANGUAGE\t%s\t%s%n", currentProgram.getLanguageID(),
                 currentProgram.getCompilerSpec().getCompilerSpecID());
-            for (int i = 1; i < args.length; i++) {
+            for (String address : entries) {
                 monitor.checkCancelled();
-                Address entry = toAddr(Long.decode(args[i]));
+                Address entry = toAddr(Long.decode(address));
                 if (!currentProgram.getMemory().contains(entry)) {
                     throw new IllegalArgumentException("Unmapped entry: " + entry);
                 }

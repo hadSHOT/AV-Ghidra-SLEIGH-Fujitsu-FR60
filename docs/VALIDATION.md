@@ -115,3 +115,22 @@ Owner approved closure of FR-AUD-01.5 after commit c8b5201: push decode 51801518
 See [CI policy](CI_POLICY.md) for verified runs 51836967149, 51837463949 and 51837464066 and remaining operational checks. Earlier automatic PR/default-branch decode trigger descriptions are historical and superseded by this policy. Strict test expectations remain unchanged.
 
 FR-AUD-01.6R-CI disposition: **COMPLETED WITH DEFERRED VERIFICATION**. At `186711ef30ac96495c988375622e40e4987032e2`, Lightweight Checks [51838427542](https://github.com/hadSHOT/AV-Ghidra-SLEIGH-Fujitsu-FR60/actions/runs/51838427542) and Controlled CI [51838427597](https://github.com/hadSHOT/AV-Ghidra-SLEIGH-Fujitsu-FR60/actions/runs/51838427597) succeeded, including request and result jobs; five jobs intentionally skipped. Heavy profiles, cache cold/warm runs, cancellation and manual dispatch remain deferred operational checks. Full CI on current HEAD remains required before merge. Resume FR-AUD-01.6R.5.
+
+## FR-AUD-01.6R.6.4 — Delay-slot batch execution optimization
+
+Implementation status: **IMPLEMENTED; GHIDRA VERIFICATION PENDING**.
+
+- Each language batch imports a flat directory of separately padded raw binaries into a disposable project with auto-analysis disabled. The post-script selects the exact job by program name and language, preserving fixture entry order and independent listings/CFGs. The same evidence writer supports the original single-program invocation.
+- Full retains all 331 fixtures and 597 language/fixture pairs (266 FR60 + 331 FR81), with one TSV per pair. Its two headless launches replace 597 launches per version (8 instead of 2,388 across four versions). Smoke selects all 11 hand-written fixtures plus four generated integer/FPU conditional cases, for 27 pairs. It validates only that subset; it does not substitute for full.
+- Evidence: `cases/manifest.json`, `jobs.tsv`, language-specific job lists and raw images, `evidence/*.tsv`, `logs/fr60.log`, `logs/fr81.log`, `batch-runs.tsv` (target count, wall time and process status) and strict `report.json`. Missing, extra, malformed or architecturally inconsistent TSVs still fail the gate; a script or headless failure fails even when reports exist. The original validator and golden fixtures are unchanged.
+- Batch timeout defaults to 30 minutes per language in smoke, 120 minutes in full. Override with a positive `BATCH_TIMEOUT_SECONDS`. This replaces the old 180-second per-process timeout, not a per-fixture budget.
+- Local tests exercise the runner with a simulated headless process (full and smoke counts, manifest/byte equality, negative controls for missing/extra results and process/script errors). They are not Java compilation, Ghidra runtime or architectural execution evidence.
+
+Run against an installed extension locally:
+
+```bash
+bash test/reproduce-delay-slot.sh /tmp/fr-delay-smoke smoke
+bash test/reproduce-delay-slot.sh /tmp/fr-delay-full full
+```
+
+On GitHub, request `delay-smoke` through Controlled CI first, then `delay-full` after reviewing smoke evidence on Ghidra 12.0, 12.0.4, 12.1.4 and 12.2. Do not waive a real discrepancy. Confirm the number of TSVs and the two batch records per version, record measured time and compare representative evidence against the previous individual runner using the retained single-program script mode. No runtime, performance or P-code execution verification is claimed until these checks complete.

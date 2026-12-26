@@ -199,3 +199,7 @@ The upstream ELF loader selects FR60 for machine 84. These samples do not establ
 See [CI policy](docs/CI_POLICY.md). Trigger optimization, lightweight checks and light request verified. Heavy profiles, cache and concurrency implemented; operational verification pending. Full CI on current HEAD remains required before merge.
 
 FR-AUD-01.6R-CI disposition: **COMPLETED WITH DEFERRED VERIFICATION**. At `186711ef30ac96495c988375622e40e4987032e2`, Lightweight Checks [51838427542](https://github.com/hadSHOT/AV-Ghidra-SLEIGH-Fujitsu-FR60/actions/runs/51838427542) and Controlled CI [51838427597](https://github.com/hadSHOT/AV-Ghidra-SLEIGH-Fujitsu-FR60/actions/runs/51838427597) succeeded, including request and result jobs; five jobs intentionally skipped. Heavy profiles, cache cold/warm runs, cancellation and manual dispatch remain deferred operational checks. Full CI on current HEAD remains required before merge. Resume FR-AUD-01.6R.5.
+
+### FR-AUD-01.6R.6.4: Batch Execution Optimization
+
+Status: **IMPLEMENTED; GHIDRA VERIFICATION PENDING**. Two language batches per version; smoke 27 pairs, full 597 pairs without fixture or golden changes. See [validation](docs/VALIDATION.md#fr-aud-016r64--delay-slot-batch-execution-optimization). Next: four-version smoke, then full and representative single/batch evidence parity.

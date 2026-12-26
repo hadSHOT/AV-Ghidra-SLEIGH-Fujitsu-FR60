@@ -7,7 +7,7 @@ on:
     inputs:
       profile:
         type: choice
-        options: [light, build, decode, real, full, rehearsal]
+        options: [light, build, decode, real, full, rehearsal, delay-smoke, delay-full]
         default: light
 permissions:
   contents: read
@@ -26,7 +26,7 @@ jobs:
           import json, os
           request = json.load(open('.github/ci-request.json'))
           profile = os.environ.get('MANUAL') or request['profile']
-          assert profile in ('light','build','decode','real','full','rehearsal')
+          assert profile in ('light','build','decode','real','full','rehearsal','delay-smoke','delay-full')
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
               f.write('profile=' + profile + '\n')
           PY
@@ -50,8 +50,14 @@ jobs:
     needs: request
     if: needs.request.outputs.profile == 'rehearsal'
     uses: ./.github/workflows/release-rehearsal.yml
+  delay-slot:
+    needs: request
+    if: contains(fromJSON('["delay-smoke","delay-full"]'), needs.request.outputs.profile)
+    uses: ./.github/workflows/delay-slot-reproduction.yml
+    with:
+      mode: ${{ needs.request.outputs.profile == 'delay-smoke' && 'smoke' || 'full' }}
   result:
-    needs: [request, light, build, decode, real, rehearsal]
+    needs: [request, light, build, decode, real, rehearsal, delay-slot]
     if: always()
     runs-on: ubuntu-24.04
     steps:
@@ -64,6 +70,7 @@ jobs:
           DECODE: ${{ needs.decode.result }}
           REAL: ${{ needs.real.result }}
           REHEARSAL: ${{ needs.rehearsal.result }}
+          DELAY_SLOT: ${{ needs.delay-slot.result }}
         run: |
           python3 - <<'PY'
           import os
@@ -71,10 +78,11 @@ jobs:
           profile = os.environ['PROFILE']
           expected = {'light': [], 'build': ['BUILD'], 'decode': ['DECODE'],
                       'real': ['REAL'], 'full': ['BUILD','DECODE','REAL'],
-                      'rehearsal': ['REHEARSAL']}[profile]
+                      'rehearsal': ['REHEARSAL'],
+                      'delay-smoke': ['DELAY_SLOT'], 'delay-full': ['DELAY_SLOT']}[profile]
           if os.environ['GITHUB_EVENT_NAME'] == 'workflow_dispatch':
               expected.append('LIGHT')
-          for job in ('LIGHT','BUILD','DECODE','REAL','REHEARSAL'):
+          for job in ('LIGHT','BUILD','DECODE','REAL','REHEARSAL','DELAY_SLOT'):
               assert os.environ[job] == ('success' if job in expected else 'skipped'), job
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
               f.write(f"Profile: {profile}\n\nCommit: {os.environ['GITHUB_SHA']}\n")

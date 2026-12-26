@@ -4,7 +4,9 @@ Ordinary branch pushes run Lightweight Checks only: Python compilation and unit 
 
 ## Requesting tests
 
-Change .github/ci-request.json with a unique request_id and one profile: light, build, decode, real, full, rehearsal. Commit to the working branch. Controlled CI runs on changes to that file. The same profiles are available through workflow_dispatch once the workflow is on the default branch. The push-triggered light profile relies on the separate Lightweight Checks run; check both results. Manual requests run lightweight checks inside Controlled CI.
+Change .github/ci-request.json with a unique request_id and one profile: light, build, decode, real, full, rehearsal, delay-smoke, delay-full. Commit to the working branch. Controlled CI runs on changes to that file. The same profiles are available through workflow_dispatch once the workflow is on the default branch. The push-triggered light profile relies on the separate Lightweight Checks run; check both results. Manual requests run lightweight checks inside Controlled CI.
+
+The independent delay-smoke and delay-full profiles run only the four-version delay-slot matrix. Run smoke first; full is a separate opt-in request and is not added to the existing full profile. Ordinary pushes remain lightweight.
 
 Full selects build, decode (including emulator) and real binary matrix; rehearsal is separate to avoid duplicate builds. The result job checks selected job outcomes and records the tested commit. Before merge, review successful full and lightweight results for the current HEAD; any later commit invalidates that evidence. Rehearsal is required for release workflow changes. Branch protection is not configured or verified by this policy. Known real binary failures must be investigated, not silently waived.
 
