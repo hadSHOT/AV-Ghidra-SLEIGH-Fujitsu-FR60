@@ -1,0 +1,172 @@
+name: Real Binary Reproduction
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+jobs:
+  samples:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: sudo apt-get update && sudo apt-get install -y build-essential bison flex texinfo zlib1g-dev libgmp-dev libmpfr-dev libmpc-dev
+      - name: Cache source archives
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/cross-work/downloads
+          key: fr30-sources-${{ hashFiles('test/build-toolchain.sh') }}
+      - name: Restore installed cross toolchain
+        id: cross-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ${{ runner.temp }}/cross
+            ${{ runner.temp }}/cross-work/source-sha256.txt
+            ${{ runner.temp }}/cross-work/install-sha256.txt
+            ${{ runner.temp }}/cross-work/downloads/binutils-2.45.tar.xz
+          key: fr30-install-v1-ubuntu24-${{ runner.arch }}-${{ hashFiles('test/build-toolchain.sh') }}
+      - name: Verify or build cross toolchain
+        id: cross-build
+        run: |
+          set -euo pipefail
+          W="$RUNNER_TEMP/cross-work"
+          P="$RUNNER_TEMP/cross"
+          verify() {
+            test -s "$W/install-sha256.txt" &&
+            (cd "$P" && sha256sum -c "$W/install-sha256.txt" >/dev/null) &&
+            printf '%s  %s\n' c50c0e7f9cb188980e2cc97e4537626b1672441815587f1eab69d2a1bfbef5d2 "$W/downloads/binutils-2.45.tar.xz" | sha256sum -c - &&
+            test -s "$W/source-sha256.txt" &&
+            test "$("$P/bin/fr30-elf-gcc" -dumpmachine)" = fr30-elf &&
+            test "$("$P/bin/fr30-elf-gcc" -dumpfullversion)" = 14.3.0 &&
+            printf 'int main(void){return 0;}\n' | "$P/bin/fr30-elf-gcc" -x c - -c -o "$RUNNER_TEMP/cross-smoke.o"
+          }
+          if verify; then
+            echo "Verified installed toolchain cache"
+          else
+            rm -rf "$P"
+            JOBS=2 bash test/build-toolchain.sh "$W" "$P"
+            (cd "$P" && find . -type f -print0 | sort -z | xargs -0 sha256sum) > "$W/install-sha256.txt"
+            verify
+          fi
+      - name: Save verified cross toolchain
+        if: steps.cross-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ${{ runner.temp }}/cross
+            ${{ runner.temp }}/cross-work/source-sha256.txt
+            ${{ runner.temp }}/cross-work/install-sha256.txt
+            ${{ runner.temp }}/cross-work/downloads/binutils-2.45.tar.xz
+          key: ${{ steps.cross-cache.outputs.cache-primary-key }}
+      - name: Build samples and record provenance
+        run: |
+          set -euo pipefail
+          export PATH="$RUNNER_TEMP/cross/bin:$PATH"
+          mkdir -p real-results
+          cp "$RUNNER_TEMP/cross-work/source-sha256.txt" real-results/
+          fr30-elf-gcc -v > real-results/gcc-version.txt 2>&1
+          bash test/fetch-real-samples.sh "$RUNNER_TEMP/samples" 2>&1 | tee real-results/sample-build.log
+          (cd "$RUNNER_TEMP/samples" && sha256sum *.elf *.o) > real-results/sample-sha256.txt
+          cp "$RUNNER_TEMP/samples/"*.elf "$RUNNER_TEMP/samples/"*.o real-results/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: real-samples
+          path: real-results/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: real-oracle-source
+          path: ${{ runner.temp }}/cross-work/downloads/binutils-2.45.tar.xz
+          if-no-files-found: error
+  real:
+    needs: samples
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {ghidra: '12.0', java: '21'}
+          - {ghidra: '12.0.4', java: '21'}
+          - {ghidra: '12.1.4', java: '21'}
+          - {ghidra: '12.2', java: '25'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+      - uses: gradle/actions/setup-gradle@v3
+      - uses: antoniovazquezblanco/setup-ghidra@v2.1.1
+        with:
+          auth_token: ${{ secrets.GITHUB_TOKEN }}
+          version: ${{ matrix.ghidra }}
+      - name: Test validation utilities
+        run: python3 -m unittest discover -s test -p 'test_*.py' -v
+      - name: Install build dependencies
+        run: sudo apt-get update && sudo apt-get install -y build-essential bison flex texinfo zlib1g-dev libgmp-dev libmpfr-dev libmpc-dev
+      - name: Build and install extension
+        shell: bash
+        run: |
+          set -euo pipefail
+          for lang in fr60 fr81; do
+            bash "$GHIDRA_INSTALL_DIR/support/sleigh" "data/languages/$lang.slaspec"
+          done
+          gradle buildExtension -PGHIDRA_INSTALL_DIR="$GHIDRA_INSTALL_DIR"
+          archives=(dist/*.zip)
+          [[ ${#archives[@]} -eq 1 ]]
+          unzip -o "${archives[0]}" -d "$GHIDRA_INSTALL_DIR/Ghidra/Extensions"
+      - uses: actions/download-artifact@v4
+        with:
+          name: real-samples
+          path: ${{ runner.temp }}/samples
+      - name: Verify identical samples
+        run: |
+          cd "$RUNNER_TEMP/samples"
+          sha256sum -c sample-sha256.txt
+          mkdir -p "$GITHUB_WORKSPACE/real-results"
+          cp sample-sha256.txt "$GITHUB_WORKSPACE/real-results/"
+      - uses: actions/download-artifact@v4
+        with:
+          name: real-oracle-source
+          path: ${{ runner.temp }}/cross-work/downloads
+      - name: Build reference decoder
+        env:
+          BINUTILS_SHA256: c50c0e7f9cb188980e2cc97e4537626b1672441815587f1eab69d2a1bfbef5d2
+        run: JOBS=2 bash test/build-fr30-oracle.sh "$RUNNER_TEMP/cross-work/downloads/binutils-2.45.tar.xz" "$RUNNER_TEMP/fr30"
+      - name: Analyze and validate real binaries
+        env:
+          SLOTDIS: ${{ runner.temp }}/fr30/slotdis
+        run: bash test/real-binaries.sh "$RUNNER_TEMP/samples" real-results/analysis
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-binary-reproduction-${{ matrix.ghidra }}
+          path: real-results/
+          if-no-files-found: warn
+  differential:
+    needs: [samples, real]
+    if: ${{ always() && needs.samples.result == 'success' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: real-binary-reproduction-*
+          path: evidence
+      - name: Compare evidence
+        run: |
+          mkdir -p versions
+          for v in 12.0 12.0.4 12.1.4 12.2; do
+            mv "evidence/real-binary-reproduction-$v" "versions/$v"
+          done
+          python3 test/differential_real.py versions differential.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: real-differential-report
+          path: differential.json
+          if-no-files-found: error

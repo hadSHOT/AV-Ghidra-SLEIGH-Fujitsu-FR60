@@ -1,0 +1,81 @@
+name: Instruction Decode Reproduction
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v3
+      - uses: antoniovazquezblanco/setup-ghidra@v2.1.1
+        with:
+          auth_token: ${{ secrets.GITHUB_TOKEN }}
+          version: '12.2'
+      - name: Test decode and coverage utilities
+        run: python3 -m unittest discover -s test -p 'test_*.py' -v
+      - name: Install build dependencies
+        run: sudo apt-get update && sudo apt-get install -y build-essential bison flex texinfo zlib1g-dev
+      - name: Build and install extension
+        shell: bash
+        run: |
+          set -euo pipefail
+          for lang in fr60 fr81; do
+            bash "$GHIDRA_INSTALL_DIR/support/sleigh" "data/languages/$lang.slaspec"
+          done
+          gradle buildExtension -PGHIDRA_INSTALL_DIR="$GHIDRA_INSTALL_DIR"
+          archives=(dist/*.zip)
+          [[ ${#archives[@]} -eq 1 ]]
+          unzip -o "${archives[0]}" -d "$GHIDRA_INSTALL_DIR/Ghidra/Extensions"
+      - name: Cache GNU source archive
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/binutils-2.45.tar.xz
+          key: binutils-2.45-c50c0e7f9cb188980e2cc97e4537626b1672441815587f1eab69d2a1bfbef5d2
+      - name: Build GNU reference decoder
+        env:
+          # Official release announcement: https://sourceware.org/pipermail/binutils/2025-July/142967.html
+          BINUTILS_SHA256: c50c0e7f9cb188980e2cc97e4537626b1672441815587f1eab69d2a1bfbef5d2
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/binutils-2.45.tar.xz"
+          verify() { printf '%s  %s\n' "$BINUTILS_SHA256" "$1" | sha256sum -c -; }
+          if ! verify "$archive"; then
+            rm -f "$archive" "$archive.part"
+            for base in https://ftp.gnu.org/gnu/binutils https://ftpmirror.gnu.org/binutils https://sourceware.org/pub/binutils/releases; do
+              if curl --fail --location --retry 2 --retry-all-errors --connect-timeout 15 --max-time 180 "$base/binutils-2.45.tar.xz" -o "$archive.part" && verify "$archive.part"; then
+                mv "$archive.part" "$archive"
+                break
+              fi
+              rm -f "$archive.part"
+            done
+          fi
+          verify "$archive"
+          JOBS=2 bash test/build-fr30-oracle.sh "$RUNNER_TEMP/binutils-2.45.tar.xz" "$RUNNER_TEMP/fr30"
+      - name: Reproduce decode results
+        env:
+          SLOTDIS: ${{ runner.temp }}/fr30/slotdis
+        run: bash test/reproduce-decode.sh decode-results
+      - name: Verify source mutations are rejected
+        run: bash test/mutate_decode.sh decode-results
+      - name: Reproduce P-code emulator cases
+        run: bash test/reproduce-emu.sh decode-results/emulator "$RUNNER_TEMP/fr30/build"
+      - name: Verify semantic-only mutations and restoration
+        run: bash test/mutate_emu.sh decode-results
+      - name: Verify emulator evidence excludes tools
+        run: test ! -e decode-results/emulator/tools
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: decode-reproduction-12.2
+          path: decode-results/
+          if-no-files-found: warn

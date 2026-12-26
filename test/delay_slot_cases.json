@@ -1,0 +1,193 @@
+{
+  "schema": 1,
+  "notes": "Raw big-endian fragments; expected PC is after branch and slot, not after a target instruction. Targets outside fragment require mapping by the runner. Null expectation is diagnostic only. Known defects are not waived.",
+  "cases": [
+    {
+      "id": "DS-001",
+      "languages": [
+        "fr60",
+        "fr81"
+      ],
+      "base": 4096,
+      "hex": "9f01cff1",
+      "initial": {
+        "R1": 8192
+      },
+      "expected": {
+        "PC": 8192,
+        "R1": 255
+      },
+      "reference": "CM71-00105-1E 6.5.2, 7.95"
+    },
+    {
+      "id": "DS-002",
+      "languages": [
+        "fr60",
+        "fr81"
+      ],
+      "base": 4096,
+      "hex": "d890c002",
+      "initial": {},
+      "expected": {
+        "PC": 4386,
+        "RP": 4100,
+        "R2": 0
+      },
+      "reference": "CM71-00105-1E 7.29"
+    },
+    {
+      "id": "DS-003",
+      "languages": [
+        "fr60",
+        "fr81"
+      ],
+      "base": 4096,
+      "hex": "9f11c011",
+      "initial": {
+        "R1": 8192
+      },
+      "expected": {
+        "PC": 8192,
+        "RP": 4100,
+        "R1": 1
+      },
+      "reference": "CM71-00105-1E 6.5.2, 7.30"
+    },
+    {
+      "id": "DS-004A",
+      "languages": [
+        "fr60",
+        "fr81"
+      ],
+      "base": 4096,
+      "hex": "9f208b01",
+      "initial": {
+        "RP": 8192,
+        "R0": 1122867
+      },
+      "expected": {
+        "PC": 8192,
+        "RP": 8192,
+        "R1": 1122867
+      },
+      "reference": "CM71-00105-1E 7.144"
+    },
+    {
+      "id": "DS-005",
+      "languages": [
+        "fr60",
+        "fr81"
+      ],
+      "base": 4096,
+      "hex": "f003c012",
+      "initial": {},
+      "expected": {
+        "PC": 4104,
+        "R2": 1
+      },
+      "reference": "CM71-00105-1E 7.20"
+    },
+    {
+      "id": "DS-007",
+      "languages": [
+        "fr81"
+      ],
+      "base": 4096,
+      "hex": "172007fec011",
+      "initial": {},
+      "expected": {
+        "PC": 8192,
+        "RP": 4102,
+        "R1": 1
+      },
+      "reference": "CM71-00105-1E 7.97"
+    },
+    {
+      "id": "DS-009",
+      "languages": [
+        "fr60",
+        "fr81"
+      ],
+      "base": 4096,
+      "hex": "e2049f80000020009f00c012",
+      "initial": {},
+      "expected": null,
+      "reference": "Os_lua 0x426b6; diagnostic only",
+      "entries": [
+        4096,
+        4106
+      ]
+    },
+    {
+      "id": "DS-002B",
+      "hex": "d890b710",
+      "initial": {
+        "RP": 12288,
+        "R0": 0
+      },
+      "expected": {
+        "PC": 4386,
+        "RP": 4100,
+        "R0": 4100
+      },
+      "base": 4096,
+      "languages": [
+        "fr60",
+        "fr81"
+      ],
+      "reference": "CM71-00105-1E 6.5.2"
+    },
+    {
+      "id": "DS-004B",
+      "hex": "9f20b318",
+      "initial": {
+        "RP": 8192,
+        "R8": 12288
+      },
+      "expected": {
+        "PC": 8192,
+        "RP": 12288
+      },
+      "base": 4096,
+      "languages": [
+        "fr60",
+        "fr81"
+      ],
+      "reference": "CM71-00105-1E 6.5.2"
+    },
+    {
+      "id": "DS-006A",
+      "hex": "f40383fe",
+      "initial": {
+        "C": 1
+      },
+      "expected": {
+        "PC": 4104,
+        "C": 0
+      },
+      "base": 4096,
+      "languages": [
+        "fr60",
+        "fr81"
+      ],
+      "reference": "CM71-00105-1E 6.5.2"
+    },
+    {
+      "id": "DS-006B",
+      "hex": "f4039301",
+      "initial": {
+        "C": 0
+      },
+      "expected": {
+        "PC": 4100,
+        "C": 1
+      },
+      "base": 4096,
+      "languages": [
+        "fr60",
+        "fr81"
+      ],
+      "reference": "CM71-00105-1E 6.5.2"
+    }
+  ]
+}

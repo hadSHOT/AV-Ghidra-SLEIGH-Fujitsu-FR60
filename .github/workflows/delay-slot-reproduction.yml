@@ -1,0 +1,60 @@
+name: Delay Slot Reproduction
+on:
+  workflow_call:
+    inputs:
+      mode:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [smoke, full]
+        default: smoke
+
+permissions:
+  contents: read
+
+jobs:
+  delay-slot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 270
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {ghidra: '12.0', java: '21'}
+          - {ghidra: '12.0.4', java: '21'}
+          - {ghidra: '12.1.4', java: '21'}
+          - {ghidra: '12.2', java: '25'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+      - uses: gradle/actions/setup-gradle@v3
+      - uses: antoniovazquezblanco/setup-ghidra@v2.1.1
+        with:
+          auth_token: ${{ secrets.GITHUB_TOKEN }}
+          version: ${{ matrix.ghidra }}
+      - name: Build and install extension
+        run: |
+          set -euo pipefail
+          for lang in fr60 fr81; do
+            bash "$GHIDRA_INSTALL_DIR/support/sleigh" "data/languages/$lang.slaspec"
+          done
+          gradle buildExtension -PGHIDRA_INSTALL_DIR="$GHIDRA_INSTALL_DIR"
+          archives=(dist/*.zip)
+          [[ ${#archives[@]} -eq 1 ]]
+          unzip -o "${archives[0]}" -d "$GHIDRA_INSTALL_DIR/Ghidra/Extensions"
+      - name: Run isolated delay-slot fixtures
+        env:
+          MODE: ${{ inputs.mode }}
+        run: bash test/reproduce-delay-slot.sh "$RUNNER_TEMP/delay-slot-results" "$MODE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: delay-slot-${{ inputs.mode }}-${{ matrix.ghidra }}
+          path: ${{ runner.temp }}/delay-slot-results/
+          if-no-files-found: warn

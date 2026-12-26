@@ -9,12 +9,27 @@ set -euo pipefail
 O=$(mkdir -p "$1" && cd "$1" && pwd)
 S=$O/src
 mkdir -p "$S"
-fetch() { # url sha256 file
-	[[ -f $S/$3 ]] || curl -fsSL -o "$S/$3" "$1"
-	echo "$2  $S/$3" | sha256sum -c --quiet
+fetch() {
+    local url=$1 hash=$2 file=$S/$3 attempt
+    shift 3
+    if printf '%s  %s\n' "$hash" "$file" | sha256sum -c -; then return; fi
+    rm -f "$file" "$file.part"
+    for url in "$url" "$@"; do
+        for attempt in 1 2 3; do
+            if curl -fL --connect-timeout 20 --max-time 180 "$url" -o "$file.part"; then
+                sha256sum "$file.part"
+                if printf '%s  %s\n' "$hash" "$file.part" | sha256sum -c -; then
+                    mv "$file.part" "$file"
+                    return
+                fi
+            fi
+            rm -f "$file.part"
+        done
+    done
+    return 1
 }
 fetch https://www.lua.org/ftp/lua-5.4.7.tar.gz 9fbf5e28ef86c69858f6d3d34eccc32e911c1a28b4120ff3e84aaa70cfbf1e30 lua-5.4.7.tar.gz
-fetch https://zlib.net/fossils/zlib-1.3.1.tar.gz 9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23 zlib-1.3.1.tar.gz
+fetch https://zlib.net/fossils/zlib-1.3.1.tar.gz 9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23 zlib-1.3.1.tar.gz https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz
 (cd "$S" && rm -rf lua-5.4.7 zlib-1.3.1 && tar xzf lua-5.4.7.tar.gz && tar xzf zlib-1.3.1.tar.gz)
 fr30-elf-gcc --version | head -1
 # newlib's reentrant wrappers call _gettimeofday and _link, which libgloss's fr30 simulator

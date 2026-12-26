@@ -1,12 +1,14 @@
 # Roadmap
 
+FR81/FR81S is the primary development target. Preserve FR60 compatibility through shared-core regression tests; defer the exhaustive FR60 audit until after FR81 validation. FR81S compatibility remains subject to validation.
+
 Confirmed Critical defects (FR-DEF-001..003, FR-DEF-013) may be scheduled into FR-AUD-10 early, right after FR-AUD-01, without waiting for the full audit.
 
 | Stage | Name | Status |
 |---|---|---|
-| FR-AUD-00 | Baseline & Architecture Audit | IN REVIEW |
-| FR-AUD-01 | Build & Test Reproduction | NEXT |
-| FR-AUD-02 | FR60 Instruction Coverage | PLANNED |
+| FR-AUD-00 | Baseline & Architecture Audit | COMPLETED |
+| FR-AUD-01 | Build & Test Reproduction | IN PROGRESS |
+| FR-AUD-02 | FR60 Instruction Coverage | DEFERRED |
 | FR-AUD-03 | FR81 Instruction Coverage | PLANNED |
 | FR-AUD-04 | Opcode & Encoding Validation | PLANNED |
 | FR-AUD-05 | P-code Semantic Audit | PLANNED |
@@ -35,6 +37,40 @@ Confirmed Critical defects (FR-DEF-001..003, FR-DEF-013) may be scheduled into F
 - Deliverables: Logs, versions, reproduced figures.
 - Exit criteria: Each upstream figure marked reproduced or not, with reason.
 
+| Substage | Status |
+|---|---|
+| FR-AUD-01.1 Baseline & Development Priorities | COMPLETED |
+| FR-AUD-01.2 Build Environment & Toolchain | COMPLETED |
+| FR-AUD-01.3 Extension Build & SLEIGH Compilation | COMPLETED |
+| FR-AUD-01.4 Instruction Decode & Coverage Tests | COMPLETED |
+| FR-AUD-01.4R Decode Regression Hardening | COMPLETED WITH DEFERRED VERIFICATION |
+| FR-AUD-01.5 P-code Emulator Tests | COMPLETED |
+| FR-AUD-01.6 Real Binary Analysis Tests | IN PROGRESS |
+| FR-AUD-01.7 Reproduction Report & Review | PLANNED |
+
+Build evidence: [CI run 51649727360](https://github.com/hadSHOT/AV-Ghidra-SLEIGH-Fujitsu-FR60/actions/runs/51649727360), commit `e52f38e`. Ghidra 12.2/JDK 25 and 12.0, 12.0.4/JDK 21 passed explicit FR60 and FR81 SLEIGH compilation, extension packaging, byte-for-byte SLA verification and artifact upload. Historical run produced three artifacts. At 19944dc all four matrix builds passed, including 12.1.4/JDK 21 (run 51784212132). This is build evidence, not instruction correctness evidence.
+
+Release policy: branch pushes, PRs and manual builds produce artifacts only. Version tags matching `ghidra-rare-vMAJOR.MINOR.PATCH` (optionally `-alpha.N`, `-beta.N`, `-rc.N`) trigger the local release workflow, which requires ancestry on ghidra-rare and successful builds plus the reusable decode gate. Publication is not yet exercised; semantic test gates must be added before stable release. No scheduled publication.
+
+### FR-AUD-01.4R: Decode Regression Hardening
+
+External review of commit 11dea67 (25 December 2026) confirmed reproduction but identified regression gaps. Complete this stage before resuming 01.5.
+
+| Substage | Deliverable | Status |
+|---|---|---|
+| 01.4R.1 | Review register | COMPLETED |
+| 01.4R.2 | Baseline policy | COMPLETED |
+| 01.4R.3 | Golden FR81/FR60 decode baseline | COMPLETED |
+| 01.4R.4 | Strict per-slot comparison | COMPLETED |
+| 01.4R.5 | Mutation and negative tests | COMPLETED |
+| 01.4R.6 | Coverage and FLDM unit tests | COMPLETED |
+| 01.4R.7 | PR, default branch and release gates | IMPLEMENTED / OPERATIONAL VERIFICATION DEFERRED |
+| 01.4R.8 | Ghidra 12.1.4 compatibility build | COMPLETED |
+| 01.4R.9 | Documentation alignment | COMPLETED |
+| 01.4R.10 | Final CI and review | COMPLETED WITH DEFERRED VERIFICATION |
+
+Exit criteria disposition: FR-REV-001 resolved; FR-REV-002 implemented with operational verification deferred by owner approval on 25 December 2026. Branch protection, default-branch push and actual tagged publication remain outstanding before stable release. No semantic fixes in this stage. See docs/REVIEW.md and docs/BASELINE_POLICY.md.
+
 ## FR-AUD-02: FR60 Instruction Coverage
 
 - Goal: Map every FR60 manual instruction to a constructor.
@@ -55,7 +91,7 @@ Confirmed Critical defects (FR-DEF-001..003, FR-DEF-013) may be scheduled into F
 
 - Goal: Verify opcodes, operands, lengths, reserved encodings.
 - Scope boundary: Decoding only.
-- Dependencies: 02, 03.
+- Dependencies: 03 for FR81; 02 for exhaustive FR60 coverage. Shared-core regression checks remain required.
 - Deliverables: Manual-derived test vectors.
 - Exit criteria: All matrix rows have a decoding status.
 
@@ -71,7 +107,7 @@ Confirmed Critical defects (FR-DEF-001..003, FR-DEF-013) may be scheduled into F
 
 - Goal: Verify PS, CCR, ILM, SSP/USP, special registers.
 - Scope boundary: Register model.
-- Dependencies: 02, 03.
+- Dependencies: 03 for FR81; 02 for exhaustive FR60 coverage.
 - Deliverables: Register specification and findings.
 - Exit criteria: Each register and bit field traced to a manual section.
 
@@ -130,3 +166,40 @@ Confirmed Critical defects (FR-DEF-001..003, FR-DEF-013) may be scheduled into F
 - Dependencies: 09-11.
 - Deliverables: Release, upstream PRs.
 - Exit criteria: Tests pass on supported Ghidra versions.
+
+### FR-AUD-01.5: Emulator reproduction status
+
+| Step | Scope | Status |
+|---|---|---|
+| 01.5.1 | Audit | COMPLETED |
+| 01.5.2 | GNU toolchain | VERIFIED |
+| 01.5.3 | Strict result validation | VERIFIED |
+| 01.5.4 | FR81 nine cases | VERIFIED |
+| 01.5.5 | FR60 nine cases | VERIFIED |
+| 01.5.6 | Negative control and semantic source mutation | VERIFIED |
+| 01.5.7 | Reusable gate and artifact optimization | VERIFIED |
+| 01.5.8 | Validation report | COMPLETED |
+
+### FR-AUD-01.6: Real Binary Analysis Tests
+
+| Step | Scope | Status |
+|---|---|---|
+| 01.6.1 | Audit upstream sample and analysis pipeline | IN PROGRESS |
+| 01.6.2 | Reproduce pinned GCC/newlib toolchain and sample provenance | PLANNED |
+| 01.6.3 | Build six Lua/zlib ELF samples | PLANNED |
+| 01.6.4 | Ghidra ELF import, analysis and decompilation | PLANNED |
+| 01.6.5 | Strict address-level GNU comparison and result validation | PLANNED |
+| 01.6.6 | CI integration and evidence | PLANNED |
+| 01.6.7 | Reproduction report and limitations | PLANNED |
+
+The upstream ELF loader selects FR60 for machine 84. These samples do not establish FR81-specific or FR81S firmware compatibility. Preserve upstream reproduction separately from any later FR81 raw-import experiment.
+
+### FR-AUD-01.6R-CI: CI Resource Optimization
+
+See [CI policy](docs/CI_POLICY.md). Trigger optimization, lightweight checks and light request verified. Heavy profiles, cache and concurrency implemented; operational verification pending. Full CI on current HEAD remains required before merge.
+
+FR-AUD-01.6R-CI disposition: **COMPLETED WITH DEFERRED VERIFICATION**. At `186711ef30ac96495c988375622e40e4987032e2`, Lightweight Checks [51838427542](https://github.com/hadSHOT/AV-Ghidra-SLEIGH-Fujitsu-FR60/actions/runs/51838427542) and Controlled CI [51838427597](https://github.com/hadSHOT/AV-Ghidra-SLEIGH-Fujitsu-FR60/actions/runs/51838427597) succeeded, including request and result jobs; five jobs intentionally skipped. Heavy profiles, cache cold/warm runs, cancellation and manual dispatch remain deferred operational checks. Full CI on current HEAD remains required before merge. Resume FR-AUD-01.6R.5.
+
+### FR-AUD-01.6R.6.4: Batch Execution Optimization
+
+Status: **IMPLEMENTED; GHIDRA VERIFICATION PENDING**. Two language batches per version; smoke 27 pairs, full 597 pairs without fixture or golden changes. See [validation](docs/VALIDATION.md#fr-aud-016r64--delay-slot-batch-execution-optimization). Next: four-version smoke, then full and representative single/batch evidence parity.

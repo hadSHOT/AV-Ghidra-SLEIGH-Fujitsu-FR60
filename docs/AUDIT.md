@@ -27,8 +27,8 @@ Finding IDs `FR-AUD-001` (three digits) are questions; roadmap stages `FR-AUD-01
 | CMP-013 | uITRON syscall resolver and table | [`ghidra_scripts/ResolveUTronSyscallsScript.java`](../ghidra_scripts/ResolveUTronSyscallsScript.java) | FR60; table: data/fr60_utron_syscall_numbers |
 | CMP-014 | Internal mask ROM loader script | [`ghidra_scripts/LoadInternalMaskRomScript.java`](../ghidra_scripts/LoadInternalMaskRomScript.java) | PlayStation |
 | CMP-015 | Decode, coverage, emulator and binary tests | [`test/`](../test/) | FR60; partial FR81 |
-| CMP-016 | Gradle build | [`build.gradle`](../build.gradle) | Generic |
-| CMP-017 | Upstream build workflow | [`.github/workflows/main.yml`](../.github/workflows/main.yml) | Generic; Ghidra 12.0, 12.0.4 |
+| CMP-016 | Gradle build | [`build.gradle`](../build.gradle) | Local tag-only build and decode gates |
+| CMP-017 | Upstream build workflow | [`.github/workflows/main.yml`](../.github/workflows/main.yml) | Four-version build matrix: 12.0, 12.0.4, 12.1.4, 12.2 |
 | CMP-018 | Release workflow | [`.github/workflows/ghidra-rare-release.yml`](../.github/workflows/ghidra-rare-release.yml) | Generic |
 | CMP-019 | Extension metadata | [`extension.properties`](../extension.properties) | Shared |
 | CMP-020 | Help pages (skeleton) | [`src/main/help/`](../src/main/help/) | Template |
@@ -37,19 +37,21 @@ Finding IDs `FR-AUD-001` (three digits) are questions; roadmap stages `FR-AUD-01
 
 "FR81" means checked against CM71-00105-1E. "FR60" means checked against the FR Family Instruction Manual CM71-00101-5E. That manual does not name FR60; FR81 manual 1.2 counts FR60 among the earlier FR Family. No FR60 hardware was tested.
 
-| Defect | FR60 | FR81 |
-|---|---|---|
-| FR-DEF-007 ADDC | Confirmed | Confirmed |
-| FR-DEF-008 SUBC | Confirmed | Confirmed |
-| FR-DEF-009 STM1 | Rejected | Rejected |
-| FR-DEF-013 INT | Confirmed | Confirmed |
-| FR-DEF-014 JMP:D, CALL:D @Ri | Confirmed | Confirmed |
-| FR-DEF-014 RET:D | Needs verification | Confirmed |
-| FR-DEF-015 DIV0S | Confirmed | Confirmed |
-| FR-DEF-016 DIV2 | Confirmed | Confirmed |
-| FR-DEF-017 MUL/MULU | Confirmed | Confirmed |
-| FR-DEF-018 ILM | Confirmed | Confirmed |
-| FR-DEF-022 LD @R15+,R15 | Confirmed, verify on hardware | Confirmed, verify on hardware |
+| Defect | FR60 | FR60 evidence | FR81 |
+|---|---|---|---|
+| FR-DEF-007 ADDC | Confirmed | MB91460 appendix A; FR Family manual | Confirmed |
+| FR-DEF-008 SUBC | Confirmed | MB91460 appendix A; FR Family manual | Confirmed |
+| FR-DEF-009 STM1 | Rejected | See FR-DEF-009 | Rejected |
+| FR-DEF-013 INT | Confirmed | MB91460 6.9.2, with 3.3 and 9.4.5 for vector contents | Confirmed |
+| FR-DEF-014 JMP:D, CALL:D @Ri | Confirmed | MB91460 7.4.1 | Confirmed |
+| FR-DEF-014 RET:D | Confirmed | MB91460 7.4.2 | Confirmed |
+| FR-DEF-015 DIV0S | Confirmed | FR Family manual only | Confirmed |
+| FR-DEF-016 DIV2 | Confirmed | FR Family manual only | Confirmed |
+| FR-DEF-017 MUL/MULU | Confirmed | FR Family manual only | Confirmed |
+| FR-DEF-018 ILM | Confirmed | MB91460 5.2 | Confirmed |
+| FR-DEF-022 LD @R15+,R15 | Confirmed, verify on hardware | FR Family manual only | Confirmed, verify on hardware |
+
+The MB91460 Series Hardware Manual (MN705-00001-3v0-E) names FR60. It does not give the D0/D1 and Z rules of step division, the multiplication flag rules or the R15 special case of `LD`; those rows rest on the FR Family manual. Its 6.9.2 words the INT destination as the vector address itself; 3.3 and the reset description (9.4.5) show that the vector is read from that address. No FR60 hardware was tested.
 
 FR-DEF-001..006 and 019..021 concern FR81 only.
 
@@ -112,7 +114,7 @@ FR-DEF-001..006 and 019..021 concern FR81 only.
 | [FR-AUD-012](#fr-aud-012) | Shared DWARF mapping lacks FR81 registers | Low | FR81 | `NEEDS_INVESTIGATION` |
 | [FR-AUD-013](#fr-aud-013) | LD @R15+,R15 result | Low | FR60, FR81 | `RESOLVED` |
 | [FR-AUD-014](#fr-aud-014) | Exception, interrupt and MPU model | High | FR81 | `OPEN` |
-| [FR-AUD-015](#fr-aud-015) | Release workflow uses a mutable external reference with write permission | Medium | Both | `OPEN` |
+| [FR-AUD-015](#fr-aud-015) | Release workflow uses a mutable external reference with write permission | Medium | Both | `RESOLVED` |
 | [FR-AUD-016](#fr-aud-016) | DVRP opinion entry does not match the language definition | Low | FR60 | `NEEDS_INVESTIGATION` |
 | [FR-AUD-017](#fr-aud-017) | DIV1 derives Z from MDH instead of the trial result | Medium | FR60, FR81 | `NEEDS_INVESTIGATION` |
 
@@ -508,11 +510,11 @@ FR-DEF-001..006 and 019..021 concern FR81 only.
 **Release workflow uses a mutable external reference with write permission**
 
 - Category: CI supply chain
-- Status: `OPEN`; severity: Medium; architecture: Both
+- Status: `RESOLVED`; severity: Medium; architecture: Both
 - Source: [`.github/workflows/ghidra-rare-release.yml`](../.github/workflows/ghidra-rare-release.yml); lines: 8-38
 - Evidence: `aleph-void/Ghidra-Rare/.../module-release.yml@main` with `contents: write`; its tools are checked out unpinned. A weekly schedule with `check_new` can publish a release if scheduled workflows are enabled in the fork.
 - Impact: Unreviewed external changes run in the fork; unexpected releases possible.
-- Next stage: FR-AUD-13 or a separate CI task
+- Resolution: 1c3fd5f replaced the external scheduled workflow with a local tag-only workflow; edfa01d added the mandatory decode gate. Only publication has write permission. Tagged execution remains unverified; third-party action SHA pinning is a separate hardening opportunity.
 
 ### FR-AUD-016
 
@@ -543,7 +545,7 @@ FR-DEF-001..006 and 019..021 concern FR81 only.
 - Category: Delay slots
 - Status: `CONFIRMED`; severity: High; architecture: FR60, FR81
 - Source: [`data/languages/fr60.sinc`](../data/languages/fr60.sinc); lines: 997-1037
-- Evidence: Manual 6.5.2: a delay slot that updates Ri or RP does not affect the branch destination. Reproduced for `JMP:D @R1`. FR Family manual 7.95 and 7.97 examples show JMP:D and CALL:D using the old Ri. It says nothing about RP changing in the RET:D slot, so RET:D is unverified for FR60.
+- Evidence: Manual 6.5.2: a delay slot that updates Ri or RP does not affect the branch destination. Reproduced for `JMP:D @R1`. FR Family manual 7.95 and 7.97 examples show JMP:D and CALL:D using the old Ri. MB91460 7.4.1 and 7.4.2 state that updating Ri or RP in the slot does not affect the target, which covers JMP:D, CALL:D @Ri and RET:D on FR60.
 - Impact: Wrong branch and return targets.
 - Next stage: FR-AUD-10
 
@@ -685,3 +687,23 @@ for h in ('07dc0004', '07dc0020', '17dc8000', '07d40000', '8f01', 'ad10'):
         print('   ', pypcode.PcodePrettyPrinter.fmt_op(op))
 EOF
 ```
+
+## FR-AUD-01.4 reproduction follow-up
+
+Full-tree constructor coverage reproduced numerically (FR81 401/408 with additional FLDM corpus; FR60 251/258). See VALIDATION.md. The six unobserved immediate constructors have opcode prefixes op7 52, 50, 54, 5A, 58, 5C (hex), each partitioned by the corresponding op8 pair A4/A5, A0/A1, A8/A9, B4/B5, B0/B1, B8/B9. CC RA (cc=0) overlaps explicit BRA and BRA:D. This establishes opcode-prefix overlap, not a formal proof of compiler selection for every context. No defect status is changed; FR-DEF-001 remains confirmed. GNU FR30 is not an independent FR81 oracle.
+
+## Emulator reproduction disposition
+
+FR-AUD-01.5 reproduced nine shared-core cases on each language in Ghidra 12.2. Expectation and semantic-only ADD mutations were rejected, and original SLA restoration was verified. See VALIDATION.md for CI evidence. This does not resolve any outstanding semantic defect or establish comprehensive FR81-specific validation. FR-AUD-01.6 begins with the upstream FR30 ELF sample pipeline; automatic ELF language selection remains FR60.
+
+## FR-AUD-01.6R — Version-dependent compatibility findings
+
+Evidence: real binary matrix run 51826162627; four extracted artifacts independently compared locally. Identical sample manifests and all 24 executable images verified. Ghidra 12.1.4 is the comparison baseline, not an architectural oracle. Lightweight run 51839564965 passed 15 tests including multiline failure parsing.
+
+| ID | Status | Observation | Next investigation |
+|---|---|---|---|
+| FR-COMPAT-001 | REPRODUCED | 12.0 and 12.0.4 each fail 10 Lua functions with Overlapping input varnodes; 12.1.4 has no failures | ABI, register pairs, DWARF and decompiler isolation |
+| FR-COMPAT-002 | REPRODUCED | Instruction overlap messages occur in all four versions: 376, 376, 378, 383 respectively; 12.2 has 185 Bad instruction count exceeded failures | Delay-slot control flow and minimal reproducer; causality not established |
+| FR-COMPAT-003 | REPRODUCED | 12.2 removes 205 instruction addresses and adds 15 relative to 12.1.4; no common-address byte/text differences. Older versions match the reference listing | Identify changed code regions and analysis decisions |
+
+These are compatibility observations, not confirmed SLEIGH defects. In particular overlap messages are not unique to 12.2 and can occur in successful decompilation. No relationship to FR-DEF-014 is established. The local comparison reproduced the algorithm independently; execution of the exact repository script in the differential CI job remains pending. Strict real-binary gates remain unchanged.

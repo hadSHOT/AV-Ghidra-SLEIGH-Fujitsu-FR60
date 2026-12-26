@@ -8,8 +8,8 @@ Goals: preserve and improve FR60; verify FR81 completeness and correctness; esta
 
 | Target | Status |
 |---|---|
-| FR60 | Upstream reports decode and emulator verification; not yet reproduced here. Interrupt, division, delay-slot (`JMP:D`, `CALL:D`), flag and ILM defects are confirmed against the FR Family manual, which does not name FR60; see [confirmation by architecture](docs/AUDIT.md#confirmation-by-architecture). |
-| FR81 | **Do not rely on FPU semantics.** FLDM, FSTM, FLD/FST displacement and FsTOi defects are confirmed, as is a wrong INT model; FPU instructions are not covered by tests. |
+| FR60 | Decode and constructor coverage reproduced; emulator reproduction pending. Interrupt, division, delay-slot (`JMP:D`, `CALL:D`), flag and ILM defects are confirmed against the FR Family manual, which does not name FR60; see [confirmation by architecture](docs/AUDIT.md#confirmation-by-architecture). |
+| FR81 | **Do not rely on FPU semantics.** FLDM, FSTM, FLD/FST displacement and FsTOi defects are confirmed, as is a wrong INT model; FPU decode regression tests exist; FPU semantics are not validated. |
 | FR81S | Not validated. It is not assumed to be a separate ISA. |
 
 Known limitations include: INTE has no P-code; ELF import selects FR60, so choose FR81 manually; coprocessor operations are opaque. The full list is in the [audit register](docs/AUDIT.md).
@@ -17,6 +17,8 @@ Known limitations include: INTE has no P-code; ELF import selects FR60, so choos
 Releases for this code base, including a Ghidra 12.2 build, are published by [aleph-void](https://github.com/aleph-void/AV-Ghidra-SLEIGH-Fujitsu-FR60/releases/tag/ghidra-rare-v1.0.0). This fork has no releases of its own. The text below is the inherited upstream README.
 
 Documentation: [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Upstream baseline](docs/UPSTREAM_BASELINE.md) · [Architecture](docs/ARCHITECTURE.md) · [Audit](docs/AUDIT.md) · [Validation](docs/VALIDATION.md) · [References](docs/REFERENCES.md)
+
+Build and decode evidence: [Validation](docs/VALIDATION.md). Golden baselines preserve known defects; see [Baseline policy](docs/BASELINE_POLICY.md) and [Review register](docs/REVIEW.md).
 
 ## Upstream README
 
@@ -35,7 +37,7 @@ There is no reason why this plugin cannot be used with other processors from thi
 functionality may be unimplemented, specifically the Co-Processor logic is completely stubbed out in this plugin.
 
 ## Building
-This fork is tested on Ghidra 12.1.4 and requires Java 21. Use the Gradle wrapper bundled with
+CI builds Ghidra 12.0, 12.0.4 and 12.1.4 with Java 21, and 12.2 with Java 25. Full decode regression testing runs on 12.2 only. Older-version runtime compatibility is not established. Use the Gradle wrapper bundled with
 the target Ghidra install so the build matches Ghidra's required Gradle version.
 ```shell
 export GHIDRA_INSTALL_DIR=/path/to/ghidra_12.1.4_PUBLIC

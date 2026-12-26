@@ -1,0 +1,89 @@
+name: Controlled CI
+on:
+  push:
+    branches: ['**']
+    paths: ['.github/ci-request.json']
+  workflow_dispatch:
+    inputs:
+      profile:
+        type: choice
+        options: [light, build, decode, real, full, rehearsal, delay-smoke, delay-full]
+        default: light
+permissions:
+  contents: read
+jobs:
+  request:
+    runs-on: ubuntu-24.04
+    outputs:
+      profile: ${{ steps.profile.outputs.profile }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: profile
+        env:
+          MANUAL: ${{ inputs.profile }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          request = json.load(open('.github/ci-request.json'))
+          profile = os.environ.get('MANUAL') or request['profile']
+          assert profile in ('light','build','decode','real','full','rehearsal','delay-smoke','delay-full')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write('profile=' + profile + '\n')
+          PY
+  light:
+    needs: request
+    if: github.event_name == 'workflow_dispatch'
+    uses: ./.github/workflows/lightweight.yml
+  build:
+    needs: request
+    if: contains(fromJSON('["build","full"]'), needs.request.outputs.profile)
+    uses: ./.github/workflows/main.yml
+  decode:
+    needs: request
+    if: contains(fromJSON('["decode","full"]'), needs.request.outputs.profile)
+    uses: ./.github/workflows/decode-reproduction.yml
+  real:
+    needs: request
+    if: contains(fromJSON('["real","full"]'), needs.request.outputs.profile)
+    uses: ./.github/workflows/real-binary-reproduction.yml
+  rehearsal:
+    needs: request
+    if: needs.request.outputs.profile == 'rehearsal'
+    uses: ./.github/workflows/release-rehearsal.yml
+  delay-slot:
+    needs: request
+    if: contains(fromJSON('["delay-smoke","delay-full"]'), needs.request.outputs.profile)
+    uses: ./.github/workflows/delay-slot-reproduction.yml
+    with:
+      mode: ${{ needs.request.outputs.profile == 'delay-smoke' && 'smoke' || 'full' }}
+  result:
+    needs: [request, light, build, decode, real, rehearsal, delay-slot]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Validate requested profile results
+        env:
+          PROFILE: ${{ needs.request.outputs.profile }}
+          REQUEST: ${{ needs.request.result }}
+          LIGHT: ${{ needs.light.result }}
+          BUILD: ${{ needs.build.result }}
+          DECODE: ${{ needs.decode.result }}
+          REAL: ${{ needs.real.result }}
+          REHEARSAL: ${{ needs.rehearsal.result }}
+          DELAY_SLOT: ${{ needs.delay-slot.result }}
+        run: |
+          python3 - <<'PY'
+          import os
+          assert os.environ['REQUEST'] == 'success'
+          profile = os.environ['PROFILE']
+          expected = {'light': [], 'build': ['BUILD'], 'decode': ['DECODE'],
+                      'real': ['REAL'], 'full': ['BUILD','DECODE','REAL'],
+                      'rehearsal': ['REHEARSAL'],
+                      'delay-smoke': ['DELAY_SLOT'], 'delay-full': ['DELAY_SLOT']}[profile]
+          if os.environ['GITHUB_EVENT_NAME'] == 'workflow_dispatch':
+              expected.append('LIGHT')
+          for job in ('LIGHT','BUILD','DECODE','REAL','REHEARSAL','DELAY_SLOT'):
+              assert os.environ[job] == ('success' if job in expected else 'skipped'), job
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
+              f.write(f"Profile: {profile}\n\nCommit: {os.environ['GITHUB_SHA']}\n")
+          PY

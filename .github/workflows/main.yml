@@ -1,25 +1,37 @@
-name: Build
-on: [push, pull_request, workflow_dispatch]
+name: Build & Test
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     strategy:
+      fail-fast: false
       matrix:
-        ghidra:
-          - "12.0"
-          - "12.0.4"
+        include:
+          - ghidra: "12.2"
+            java: "25"
+          - ghidra: "12.0"
+            java: "21"
+          - ghidra: "12.0.4"
+            java: "21"
+          - ghidra: "12.1.4"
+            java: "21"
 
     steps:
     - name: Clone Repository
       uses: actions/checkout@v4
-  
+
     - name: Install Java
       uses: actions/setup-java@v4
       with:
         distribution: 'temurin'
-        java-version: '21'
+        java-version: ${{ matrix.java }}
 
     - name: Install Gradle
       uses: gradle/actions/setup-gradle@v3
@@ -30,11 +42,46 @@ jobs:
         auth_token: ${{ secrets.GITHUB_TOKEN }}
         version: ${{ matrix.ghidra }}
 
+    - name: Record toolchain
+      run: |
+        java -version
+        gradle --version
+        grep -E '^application\.(version|gradle\.version|java\.min)=' "$GHIDRA_INSTALL_DIR/Ghidra/application.properties"
+
+    - name: Compile SLEIGH languages
+      shell: bash
+      run: |
+        set -euo pipefail
+        for lang in fr60 fr81; do
+          rm -f "data/languages/$lang.sla"
+          bash "$GHIDRA_INSTALL_DIR/support/sleigh" "data/languages/$lang.slaspec"
+          test -s "data/languages/$lang.sla"
+        done
+
     - name: Build
       run: gradle buildExtension -PGHIDRA_INSTALL_DIR=${{ env.GHIDRA_INSTALL_DIR }}
+
+    - name: Verify packaged SLEIGH languages
+      run: |
+        python3 - <<'PY'
+        import pathlib, zipfile
+        archives = list(pathlib.Path("dist").glob("*.zip"))
+        assert len(archives) == 1, archives
+        with zipfile.ZipFile(archives[0]) as z:
+            names = z.namelist()
+            assert z.testzip() is None, "Corrupt ZIP"
+            for lang in ("fr60", "fr81"):
+                suffix = "data/languages/" + lang + ".sla"
+                matches = [n for n in names if n == suffix or n.endswith("/" + suffix)]
+                assert len(matches) == 1, (lang, names)
+                assert z.read(matches[0]) == pathlib.Path(suffix).read_bytes(), lang
+                print("Packaged:", lang + ".sla")
+        PY
+        sha256sum dist/*.zip
 
     - name: Upload artifacts
       uses: actions/upload-artifact@v4
       with:
         name: fr60_Ghidra_${{ matrix.ghidra }}
-        path: dist/*fr60.zip
+        path: dist/*.zip
+        if-no-files-found: error

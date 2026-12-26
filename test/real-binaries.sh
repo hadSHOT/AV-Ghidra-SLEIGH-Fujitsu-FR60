@@ -10,12 +10,13 @@ W=$(mkdir -p "${2:-$PWD/fr-real-work}" && cd "${2:-$PWD/fr-real-work}" && pwd)
 run_one() {
     local f=$1 n
     n=$(basename "$f")
-    "$HERE/ghidra-script.sh" elf - "$f" RealCheck.java \
+    timeout 1800 bash "$HERE/ghidra-script.sh" elf - "$f" RealCheck.java \
         "$W/$n.sum" "$W/$n.lst" "$W/$n.c" 60 >"$W/$n.log" 2>&1
     test -s "$W/$n.sum"
 }
 
 mapfile -t files < <(find "$SAMPLES" -maxdepth 1 -name '*.elf' | sort)
+[[ ${#files[@]} == 6 ]]
 echo "== headless import and decompilation (${#files[@]} files)"
 for f in "${files[@]}"; do run_one "$f"; done
 
@@ -29,3 +30,5 @@ for f in "${files[@]}"; do
     grep -E '^(language|functions|instructions|bad-instruction|error bookmarks|decompile)' "$W/$n.sum" | sed 's/^/   /'
     head -1 "$W/$n.cmp" | sed 's/^/   /'
 done
+
+python3 "$HERE/strict_real.py" "$SAMPLES" "$W"

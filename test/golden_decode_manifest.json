@@ -1,0 +1,28 @@
+{
+  "source_commit": "35b69282fdb98e254bf602fc9dc1399e3783c2dd",
+  "ci_run": 51743543896,
+  "ghidra": "12.2",
+  "seed": 1,
+  "slot_size": 6,
+  "corpora": {
+    "first": [
+      "a469baac308a193835c3e4620d0dda3bb07d37b7ab5fd3575ed65ddceedba96e",
+      196608
+    ],
+    "fuzz": [
+      "f31f0dc88147b7face7b53d9bf5ca46604b748b57becfbfaa0fee7a03a3bb0a8",
+      100000
+    ],
+    "fldm": [
+      "44fda5b47d1e327f602143c42cb087a55c5e5df2b18bfb7b6ee1cd0e1bd50acf",
+      262144
+    ]
+  },
+  "decodes": {
+    "fr81-first": "b2e5522951349f2783c35ea7d0a073ff0127bae34f3d4376388a9ba9038396fc",
+    "fr81-fuzz": "b91c138247aa8f8bff0c5fafe5cee4f09152a3bff9a6f60f905d7904ff6aa8d3",
+    "fr60-first": "489b3265863b91a5d8094c04529690e64529a35ea7099a1f2da2f26082f4ac19",
+    "fr60-fuzz": "72e35e7ed7ad498ea9175108df07fb68b00142151f393257e2fd73d0476dc67f",
+    "fr81-fldm": "0a97e64e13ca6d3891487a299f930b2c14f6cd198696810e1726e4d0a5880811"
+  }
+}
